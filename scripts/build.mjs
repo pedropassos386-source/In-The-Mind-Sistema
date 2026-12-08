@@ -17,7 +17,7 @@ for (const directory of directories) await cp(directory, join(output, directory)
 const manifest = JSON.parse(await readFile(join(output, "system.json"), "utf8"));
 if (manifest.id !== "in-the-mind") throw new Error("Manifesto gerado com id inesperado.");
 if (manifest.compatibility.minimum !== "14.368") throw new Error("Build sem baseline do Foundry 14.368.");
-if (manifest.compatibility.verified !== "14") throw new Error("Build sem compatibilidade declarada com a geração 14.");
+if (manifest.compatibility.verified !== undefined) throw new Error("Build de revisão sem runtime não deve declarar verified.");
 if (!manifest.documentTypes?.Actor?.character) throw new Error("Manifesto sem Actor character.");
 if (!manifest.grid) throw new Error("Manifesto sem configuração moderna de grid.");
 await writeFile(join(output, ".build-complete"), `${manifest.id}@${manifest.version}\n`, "utf8");

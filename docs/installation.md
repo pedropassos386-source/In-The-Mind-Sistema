@@ -32,5 +32,5 @@ Esta branch não foi publicada e não deve ser instalada por manifesto. Use o ZI
 12. Salvar, fechar e reabrir a ficha; confirmar ausência de erro e concessões duplicadas.
 13. Repetir como jogador; Studio, publicação, edição alheia e nó secreto devem ficar indisponíveis.
 
-O manifesto declara 14.368 como versão mínima e a geração 14 como compatível; o roteiro acima continua sendo o
+O manifesto declara 14.368 como versão mínima e omite `verified` até o runtime real; o roteiro acima continua sendo o
 gate funcional antes de considerar a Alfa validada integralmente. Testes Node não substituem o runtime.

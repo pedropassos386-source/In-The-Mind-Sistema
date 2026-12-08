@@ -8,7 +8,7 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   const manifest = await readJson("../system.json");
   assert.equal(manifest.id, "in-the-mind");
   assert.equal(manifest.type, undefined, "manifesto segue o formato oficial de sistemas V14");
-  assert.deepEqual(manifest.compatibility, { minimum: "14.368", verified: "14" });
+  assert.deepEqual(manifest.compatibility, { minimum: "14.368" });
   assert.deepEqual(manifest.grid, { type: 1, distance: 1.5, units: "m", diagonals: 0 });
   assert.deepEqual(Object.keys(manifest.documentTypes.Actor), ["character"]);
   assert.equal(manifest.socket, true, "comandos autoritativos usam o socket do sistema");
