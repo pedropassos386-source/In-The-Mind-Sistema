@@ -16,7 +16,10 @@ for (const directory of directories) await cp(directory, join(output, directory)
 
 const manifest = JSON.parse(await readFile(join(output, "system.json"), "utf8"));
 if (manifest.id !== "in-the-mind") throw new Error("Manifesto gerado com id inesperado.");
-if (manifest.compatibility.minimum !== "13") throw new Error("Build sem baseline do Foundry 13.");
-if (manifest.compatibility.verified) throw new Error("Build não testado não pode declarar versão verificada.");
+if (manifest.type !== "system") throw new Error("Manifesto Foundry 14 sem type=system.");
+if (manifest.compatibility.minimum !== "14.368") throw new Error("Build sem baseline do Foundry 14.368.");
+if (manifest.compatibility.verified !== "14.368") throw new Error("Build sem verificação-alvo 14.368.");
+if (!manifest.documentTypes?.Actor?.character) throw new Error("Manifesto sem Actor character.");
+if (!manifest.grid) throw new Error("Manifesto sem configuração moderna de grid.");
 await writeFile(join(output, ".build-complete"), `${manifest.id}@${manifest.version}\n`, "utf8");
 console.log(`Build concluído em ${output}`);

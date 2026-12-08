@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-08
+
+### Corrigido
+
+- manifesto migrado para Foundry VTT 14 build 368, com `type`, `documentTypes` e `grid` moderno;
+- compatibilidade declarada para que o sistema fique disponível na criação do mundo;
+- registro de fichas atualizado para `foundry.documents.collections.Actors`;
+- canal de manifesto apontado para a branch de distribuição, permitindo futuras atualizações.
+
 ## 0.2.0 — 2026-12-08
 
 ### Adicionado
