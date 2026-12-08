@@ -11,11 +11,11 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   assert.equal(manifest.relationships, undefined);
   assert.equal(
     manifest.manifest,
-    "https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json"
+    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json"
   );
   assert.equal(
     manifest.download,
-    "https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/in-the-mind-v0.2.0.zip"
+    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/release/in-the-mind-v0.2.0.zip"
   );
 });
 

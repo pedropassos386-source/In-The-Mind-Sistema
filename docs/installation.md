@@ -15,10 +15,10 @@ sistema ao criar um mundo de teste.
 No Foundry, use **Game Systems → Install System** e informe:
 
 ```text
-https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json
 ```
 
-O manifesto referencia o arquivo `in-the-mind-v0.2.0.zip` publicado na mesma GitHub Release.
+O manifesto referencia o arquivo `release/in-the-mind-v0.2.0.zip` preservado pela mesma tag.
 
 ## Roteiro manual obrigatório no Foundry
 

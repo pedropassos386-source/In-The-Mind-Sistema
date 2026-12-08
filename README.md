@@ -34,7 +34,7 @@ No Foundry, abra **Game Systems → Install System**, cole a URL abaixo em **Man
 confirme a instalação:
 
 ```text
-https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json
 ```
 
 ## Estado da compatibilidade
