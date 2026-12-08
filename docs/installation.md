@@ -7,7 +7,7 @@ npm run check
 npm run package
 ```
 
-O build é gerado em `dist/in-the-mind/` e o ZIP em `release/in-the-mind-v0.4.0-alpha.1.zip`.
+O build é gerado em `dist/in-the-mind/` e o ZIP em `release/in-the-mind-v0.4.0.zip`.
 Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
 selecione o sistema ao criar um mundo de teste.
 
@@ -37,5 +37,5 @@ Não use a URL antiga da branch `codex/etapas-01-02`: ela permanece na versão 0
 12. Salvar, fechar e reabrir a ficha; confirmar ausência de erro e concessões duplicadas.
 13. Repetir como jogador; Studio, publicação, edição alheia e nó secreto devem ficar indisponíveis.
 
-O manifesto declara 14.368 como versão mínima, sem alegar `verified`; o roteiro acima continua sendo o
+O manifesto declara 14.368 como versão mínima e a geração 14 como compatível; o roteiro acima continua sendo o
 gate funcional antes de considerar a Alfa validada integralmente. Testes Node não substituem o runtime.

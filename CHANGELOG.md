@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.4.0-alpha.1 — 2026-12-08
+## 0.4.0 — 2026-12-08
 
+- alinha o manifesto ao formato oficial do Foundry V14, com versão estável e compatibilidade de geração;
 - publica manifesto da `main` e ZIP versionado para instalação no Foundry;
 - adiciona perfil Oficial/Alfa, identidade, cinco carteiras e schema de Actor v2;
 - adiciona ledger idempotente, custos Alfa e pré-requisitos de grafo;

@@ -1,6 +1,6 @@
 {
   "name": "in-the-mind-foundry",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Sistema nativo In The Mind para Foundry VTT",

@@ -1,6 +1,6 @@
 # STATUS — lacunas e checkpoint
 
-Atualizado em 08/12/2026. Branch: `feat/itm-foundry-alpha`. Pacote: `0.4.0-alpha.1`.
+Atualizado em 08/12/2026. Branch: `main`. Pacote: `0.4.0`.
 
 ## Lacunas de regra que permanecem visíveis
 

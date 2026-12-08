@@ -45,7 +45,6 @@ Também é possível gerar o ZIP local com `npm run package`.
 
 ## Estado da compatibilidade
 
-O manifesto tem mínimo conservador em **Foundry VTT 14 build 368**, versão informada pelo usuário.
-A Alfa omite `verified` até o smoke test real: abertura,
-salvamento, migração e multiusuário permanecem bloqueados até execução no runtime licenciado.
+O manifesto exige **Foundry VTT 14 build 368** e segue o formato oficial da geração 14.
+Abertura, salvamento, migração e multiusuário ainda precisam concluir o roteiro no runtime licenciado.
 Veja [docs/STATUS.md](docs/STATUS.md) e [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
