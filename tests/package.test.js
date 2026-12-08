@@ -14,8 +14,8 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   assert.equal(manifest.socket, true, "comandos autoritativos usam o socket do sistema");
   assert.equal(manifest.relationships, undefined);
   assert.equal(manifest.version, "0.5.0-alpha.0");
-  assert.equal(manifest.manifest, undefined, "branch de revisão não anuncia manifesto ainda não publicado");
-  assert.equal(manifest.download, undefined, "branch de revisão não anuncia pacote ainda não publicado");
+  assert.equal(manifest.manifest, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json");
+  assert.equal(manifest.download, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/release/in-the-mind-v0.5.0-alpha.0.zip");
 });
 
 test("modelos não contêm classes ou raças definitivas", async () => {

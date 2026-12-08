@@ -1,6 +1,6 @@
 # STATUS — lacunas e checkpoint
 
-Atualizado em 08/12/2026. Branch: `codex/gate-runtime-progression-studio`. Pacote local: `0.5.0-alpha.0`.
+Atualizado em 08/12/2026. Branch de origem: `codex/gate-runtime-progression-studio`. Pacote distribuível: `0.5.0-alpha.0`.
 
 ## Lacunas de regra que permanecem visíveis
 

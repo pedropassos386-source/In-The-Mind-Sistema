@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.5.0-alpha.0 — não publicado
+## 0.5.0-alpha.0 — 2026-12-08
 
 - substitui edição direta de BT por promoção PT transacional com preview e estorno histórico;
 - adiciona comandos GM, versão otimista, fila por Actor e bloqueio de update direto;
 - remove definição secreta da fixture estática e sanitiza payloads não autorizados;
 - entrega editores visuais iniciais de Habilidade e Árvore, mantendo JSON como modo avançado;
 - adiciona wizard retomável de cinco etapas e migração Actor schema v3;
-- mantém runtime Foundry real como bloqueado e não publica manifesto, ZIP, tag ou release.
+- mantém runtime Foundry real como bloqueado; distribui manifesto e ZIP pela `main`, sem tag ou release.
 
 ## 0.4.0 — 2026-12-08
 

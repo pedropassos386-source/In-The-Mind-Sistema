@@ -37,10 +37,15 @@ O build é gerado em `dist/in-the-mind/`. Consulte [docs/installation.md](docs/i
 para instalação local e [docs/rules-traceability.md](docs/rules-traceability.md) para a relação
 entre regras, código e testes.
 
-## Instalação desta branch
+## Instalação por manifesto
 
-Gere o ZIP local com `npm run package`. A versão de revisão `0.5.0-alpha.0` não contém URLs de
-manifesto/download, pois não foi publicada. A versão pública da `main` continua separada.
+No Foundry, abra **Game Systems → Install System** e use:
+
+```text
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```
+
+O ZIP também pode ser gerado localmente com `npm run package`.
 
 ## Estado da compatibilidade
 

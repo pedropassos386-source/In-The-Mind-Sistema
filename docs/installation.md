@@ -11,10 +11,15 @@ O build é gerado em `dist/in-the-mind/` e o ZIP de revisão em `release/in-the-
 Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
 selecione o sistema ao criar um mundo de teste.
 
-## Branch de revisão
+## Instalação por manifesto
 
-Esta branch não foi publicada e não deve ser instalada por manifesto. Use o ZIP local gerado por
-`npm run package`. A URL da `main` continua servindo a versão pública e não representa esta revisão.
+No Foundry, abra **Game Systems → Install System** e informe:
+
+```text
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```
+
+O download aponta para o ZIP versionado diretamente na `main`; não foi criada tag nem GitHub Release.
 
 ## Roteiro manual obrigatório no Foundry
 
