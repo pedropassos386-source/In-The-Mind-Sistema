@@ -1,0 +1,41 @@
+<form class="itm-studio">
+  <header>
+    <h1>ITM Studio — Sandbox</h1>
+    <p>Estrutura inicial somente leitura. Nada nesta tela é habilidade oficial ou conteúdo publicado.</p>
+  </header>
+
+  <section class="itm-studio-status">
+    <strong>Definição:</strong>
+    {{#if definitionValidation.valid}}válida{{else}}inválida{{/if}}
+    <strong>Grafo:</strong>
+    {{#if graphValidation.valid}}válido{{else}}inválido{{/if}}
+  </section>
+
+  <section>
+    <h2>{{sandbox.ability.name}}</h2>
+    <dl>
+      <dt>ID</dt><dd>{{sandbox.ability.id}}</dd>
+      <dt>Status</dt><dd>{{sandbox.ability.status}} / enabled={{sandbox.ability.enabled}}</dd>
+      <dt>Descrição</dt><dd>{{sandbox.ability.description}}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Grafo fictício de duas dependências</h2>
+    <div class="itm-studio-graph">
+      {{#each sandbox.graph.nodes}}
+        <article class="itm-studio-node">
+          <strong>{{label}}</strong>
+          <small>{{id}}</small>
+        </article>
+      {{/each}}
+    </div>
+    {{#each sandbox.graph.requirementGroups}}
+      <p><strong>{{operator}}</strong>: {{requirements}} → {{target}}</p>
+    {{/each}}
+  </section>
+
+  <footer>
+    <button type="submit" disabled>Publicar (indisponível na etapa 02)</button>
+  </footer>
+</form>

@@ -1,0 +1,153 @@
+.itm-character-sheet {
+  --itm-ink: #251f1a;
+  --itm-gold: #a7792e;
+  --itm-paper: #f3ecdd;
+  color: var(--itm-ink);
+  background: var(--itm-paper);
+  padding: 0.75rem;
+}
+
+.itm-sheet-header,
+.itm-level-row,
+.itm-resources,
+.itm-attributes,
+.itm-studio-graph {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.itm-sheet-header img {
+  border: 2px solid var(--itm-gold);
+  object-fit: cover;
+}
+
+.itm-identity {
+  flex: 1;
+}
+
+.itm-identity > input {
+  font-size: 1.5rem;
+  height: 2.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.sheet-tabs {
+  border-bottom: 2px solid var(--itm-gold);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+}
+
+.sheet-tabs .item {
+  padding: 0.4rem 0.6rem;
+}
+
+.sheet-tabs .item.active {
+  background: var(--itm-gold);
+  color: white;
+}
+
+.itm-resources,
+.itm-attributes {
+  flex-wrap: wrap;
+}
+
+.itm-resources label,
+.itm-attribute,
+.itm-studio-node {
+  background: rgb(255 255 255 / 55%);
+  border: 1px solid #b9a98d;
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.itm-resources label {
+  display: grid;
+  min-width: 125px;
+}
+
+.itm-resources input {
+  width: 48px;
+}
+
+.itm-attribute {
+  display: grid;
+  gap: 0.25rem;
+  text-align: center;
+  width: 96px;
+}
+
+.itm-attribute h3 {
+  margin: 0;
+}
+
+.itm-notes,
+.itm-notes textarea {
+  display: block;
+  width: 100%;
+}
+
+.itm-notes textarea {
+  min-height: 100px;
+}
+
+.itm-skill-group h2 {
+  border-bottom: 1px solid var(--itm-gold);
+  margin-bottom: 0.25rem;
+}
+
+.itm-skill-table {
+  align-items: center;
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: 2fr 0.5fr 0.8fr 1.5fr 0.5fr 0.6fr 0.7fr;
+  min-height: 2.1rem;
+  padding: 0.15rem 0.3rem;
+}
+
+.itm-skill-head {
+  font-weight: 700;
+}
+
+.itm-skill-table:nth-child(odd) {
+  background: rgb(255 255 255 / 40%);
+}
+
+.is-locked,
+.is-disabled {
+  opacity: 0.6;
+}
+
+.itm-rule-note,
+.itm-placeholder,
+.itm-studio-status {
+  border-left: 4px solid var(--itm-gold);
+  padding: 0.6rem;
+}
+
+.itm-chat-card dl,
+.itm-studio dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.75rem;
+}
+
+.itm-chat-card dd,
+.itm-studio dd {
+  margin: 0;
+}
+
+.itm-studio {
+  padding: 1rem;
+}
+
+.itm-studio-graph {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.itm-studio-node {
+  display: grid;
+  min-width: 170px;
+}

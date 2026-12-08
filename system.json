@@ -1,0 +1,35 @@
+{
+  "id": "in-the-mind",
+  "title": "In The Mind",
+  "description": "Sistema nativo In The Mind. Etapas técnicas 01 e 02.",
+  "version": "0.2.0",
+  "url": "https://github.com/pedropassos386-source/In-The-Mind-Sistema",
+  "manifest": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json",
+  "download": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/release/in-the-mind-v0.2.0.zip",
+  "compatibility": {
+    "minimum": "13"
+  },
+  "authors": [
+    {
+      "name": "In The Mind Contributors"
+    }
+  ],
+  "esmodules": [
+    "src/main.js"
+  ],
+  "styles": [
+    "styles/itm.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "socket": false,
+  "gridDistance": 1.5,
+  "gridUnits": "m",
+  "primaryTokenAttribute": "resources.pv",
+  "secondaryTokenAttribute": "resources.pen"
+}
