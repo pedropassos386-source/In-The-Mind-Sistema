@@ -79,7 +79,8 @@ unzip -t release/in-the-mind-v0.6.0-alpha.0.zip
 No errors detected in compressed data.
 ```
 
-SHA-256: `1687af83cf70e4f62de06ceb4979363c5399433f1fa7dac2723d448516d5679b`
+SHA-256 reproduzido em duas gerações:
+`b34ef0a259b016372b0257e116c7578432457464ce9ddf322ecbd08c33a11f25`
 
 ## Compatibilidade
 

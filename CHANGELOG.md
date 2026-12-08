@@ -10,7 +10,7 @@
 - adiciona controles visuais de árvore, FilePicker seguro, estados textuais e identidade acessível;
 - adiciona editores demonstrativos de classe/raça e wizard retomável de nove etapas;
 - corrige ITM-REG-028, adiciona tabela de acontecimentos e pipeline de ataque parametrizado;
-- adiciona inventário transacional puro e CI para testes, conteúdo, manifesto e ZIP;
+- adiciona inventário transacional puro e CI para testes, conteúdo, manifesto e ZIP reproduzível;
 - mantém `compatibility.verified` ausente e runtime Foundry real como `BLOCKED`.
 
 ## 0.5.0-alpha.0 — 2026-12-08
