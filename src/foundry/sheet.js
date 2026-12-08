@@ -10,6 +10,7 @@ import { canAcquireNode } from "../domain/prerequisites.js";
 import { previewSkillPromotion } from "../domain/skill-progression.js";
 import { requestAuthoritativeCommand } from "./authority.js";
 import { ITMCreationWizard } from "./wizard.js";
+import { actorAssignedContent } from "./content.js";
 
 const ActorSheetBase = globalThis.foundry?.appv1?.sheets?.ActorSheet ?? globalThis.ActorSheet;
 
@@ -72,9 +73,21 @@ export class ITMActorSheet extends ActorSheetBase {
         };
       })
     }));
-    const treeResponse = await fetch("systems/in-the-mind/data/studio/survival-tree.json");
-    const survivalTree = await treeResponse.json();
-    const acquiredNodes = system.progression?.acquiredNodes ?? [];
+    const assignedTree = actorAssignedContent(this.actor, "tree")[0] ?? null;
+    let survivalTree = assignedTree?.record?.definition ?? null;
+    let treeAssignmentId = assignedTree?.reference?.assignmentId ?? null;
+    if (!survivalTree && globalThis.game.settings.get("in-the-mind", "enableDemoContent")) {
+      const treeResponse = await fetch("systems/in-the-mind/data/studio/survival-tree.json");
+      survivalTree = await treeResponse.json();
+      treeAssignmentId = "demo-fixture";
+    }
+    survivalTree ??= { title: "Nenhuma árvore atribuída", wallet: "psv", nodes: [], edges: [] };
+    const treeNamespace = assignedTree
+      ? `${assignedTree.record.definitionId}@${assignedTree.record.definitionVersion}:`
+      : "";
+    const acquiredNodes = treeNamespace
+      ? (system.progression?.acquiredNodes ?? []).filter((id) => id.startsWith(treeNamespace)).map((id) => id.slice(treeNamespace.length))
+      : (system.progression?.acquiredNodes ?? []);
     const visibleNodes = survivalTree.nodes
       .filter((node) => node.visibility !== "secret" || globalThis.game.user.isGM)
       .map((node) => {
@@ -89,8 +102,21 @@ export class ITMActorSheet extends ActorSheetBase {
         });
         const wallet = system.progression?.wallets?.[node.wallet ?? "psv"] ?? { received: 0, spent: 0 };
         const affordable = Number(wallet.received) - Number(wallet.spent) >= Number(node.cost ?? 0);
-        return { ...node, acquired, purchasable: !acquired && eligibility.ok && affordable };
+        return {
+          ...node,
+          acquired,
+          available: !acquired && eligibility.ok && affordable,
+          purchasable: globalThis.game.user.isGM && !acquired && eligibility.ok && affordable,
+          blockedReason: eligibility.ok ? (affordable ? "" : "Saldo insuficiente") : eligibility.reason
+        };
       });
+    const assignedAbilities = actorAssignedContent(this.actor, "ability").map(({ reference, record }) => ({
+      assignmentId: reference.assignmentId,
+      name: record.name,
+      definitionId: record.definitionId,
+      definitionVersion: record.definitionVersion,
+      canExecute: globalThis.game.user.isGM
+    }));
     const wallets = Object.entries(system.progression?.wallets ?? {}).map(([id, wallet]) => ({
       id,
       label: id.toUpperCase(),
@@ -103,7 +129,8 @@ export class ITMActorSheet extends ActorSheetBase {
     const ruleProfile = globalThis.game.settings.get("in-the-mind", "ruleProfile");
     context.itm = {
       attributes, skillGroups, resources: system.resources, wallets,
-      survivalTree: { ...survivalTree, nodes: visibleNodes },
+      survivalTree: { ...survivalTree, nodes: visibleNodes, assignmentId: treeAssignmentId },
+      assignedAbilities,
       ruleProfile,
       isAlpha: ruleProfile === "alpha",
       isGM: globalThis.game.user.isGM,
@@ -125,6 +152,7 @@ export class ITMActorSheet extends ActorSheetBase {
     html.find("[data-action='promote-skill']").on("click", (event) => this.#promoteSkill(event));
     html.find("[data-action='reverse-skill']").on("click", (event) => this.#reverseSkill(event));
     html.find("[data-action='open-creation']").on("click", () => new ITMCreationWizard(this.actor).render(true));
+    html.find("[data-action='execute-ability']").on("click", (event) => this.#executeAbility(event));
   }
 
   async #setLevel(event) {
@@ -182,8 +210,14 @@ export class ITMActorSheet extends ActorSheetBase {
 
   async #acquireNode(event) {
     event.preventDefault();
-    const response = await fetch("systems/in-the-mind/data/studio/survival-tree.json");
-    const tree = await response.json();
+    const assignmentId = event.currentTarget.dataset.assignmentId;
+    const assigned = actorAssignedContent(this.actor, "tree").find(({ reference }) => reference.assignmentId === assignmentId);
+    let tree = assigned?.record?.definition ?? null;
+    if (!tree && assignmentId === "demo-fixture" && globalThis.game.settings.get("in-the-mind", "enableDemoContent")) {
+      const response = await fetch("systems/in-the-mind/data/studio/survival-tree.json");
+      tree = await response.json();
+    }
+    if (!tree) return globalThis.ui.notifications.error("Snapshot da árvore não encontrado.");
     const node = tree.nodes.find(({ id }) => id === event.currentTarget.dataset.nodeId);
     if (!node) return globalThis.ui.notifications.error("Nó não encontrado.");
     if (!globalThis.window.confirm(`Aprender ${node.title} por ${node.cost} ${tree.wallet.toUpperCase()}?`)) return;
@@ -191,6 +225,7 @@ export class ITMActorSheet extends ActorSheetBase {
       type: "node.acquire",
       actorId: this.actor.id,
       nodeId: node.id,
+      assignmentId,
       expectedVersion: this.actor.system.progression.version
     });
     if (!result.ok) return globalThis.ui.notifications.warn(`Compra recusada: ${result.reason}.`);
@@ -222,6 +257,7 @@ export class ITMActorSheet extends ActorSheetBase {
       type: "node.reverse",
       actorId: this.actor.id,
       nodeId,
+      assignmentId: event.currentTarget.dataset.assignmentId,
       expectedVersion: this.actor.system.progression.version
     });
     if (!result.ok) return globalThis.ui.notifications.warn(`Estorno recusado: ${result.reason}.`);
@@ -268,5 +304,19 @@ export class ITMActorSheet extends ActorSheetBase {
     });
     if (!result.ok) return globalThis.ui.notifications.warn(`Estorno recusado: ${result.reason}.`);
     globalThis.ui.notifications.info(`Promoção estornada; ${result.refunded} PT devolvidos.`);
+  }
+
+  async #executeAbility(event) {
+    event.preventDefault();
+    const assignmentId = event.currentTarget.dataset.assignmentId;
+    if (!globalThis.window.confirm("Executar esta habilidade publicada e persistir o resultado?")) return;
+    const result = await requestAuthoritativeCommand({
+      type: "ability.execute",
+      actorId: this.actor.id,
+      assignmentId,
+      expectedVersion: this.actor.system.progression.version
+    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Execução recusada: ${result.reason}.`);
+    globalThis.ui.notifications.info("Habilidade aplicada e registrada no histórico do Actor.");
   }
 }

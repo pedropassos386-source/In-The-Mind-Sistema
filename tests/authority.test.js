@@ -15,7 +15,9 @@ function actorSystem() {
         pcl: { received: 0, spent: 0 }, prc: { received: 0, spent: 0 }, pch: { received: 0, spent: 0 }
       },
       ledger: [], acquiredNodes: ["root"]
-    }
+    },
+    resources: { pen: { value: 10, max: 10 }, pv: { value: 5, max: 10 } },
+    conditions: [], contentAssignments: [], actionLog: []
   };
 }
 
@@ -41,6 +43,38 @@ test("comando autoritativo exige GM e produz update revalidado", () => {
   assert.equal(result.ok, true);
   assert.equal(result.update["system.skills.atletismo.bt"], 1);
   assert.equal(result.update["system.progression"].version, 1);
+});
+
+test("atribuição fixa versão publicada e execução é idempotente", () => {
+  const contentRecord = {
+    status: "published", contentType: "ability", definitionId: "demo.restore", definitionVersion: "0.1.0"
+  };
+  const assign = executeActorCommand({
+    command: { type: "content.assign", actorId: "a1", expectedVersion: 0, transactionId: "assign" },
+    actorSystem: actorSystem(), authority, contentRecord, idFactory: ids()
+  });
+  assert.equal(assign.ok, true);
+  assert.equal(assign.reference.definitionVersion, "0.1.0");
+
+  const assignedSystem = {
+    ...actorSystem(),
+    progression: assign.update["system.progression"],
+    contentAssignments: assign.update["system.contentAssignments"]
+  };
+  const abilityRecord = {
+    ...contentRecord,
+    definition: { costs: [{ resource: "pen", amount: 2 }], steps: [{ preset: "resource.restore", resource: "pv", amount: 3 }] }
+  };
+  const command = {
+    type: "ability.execute", actorId: "a1", assignmentId: assign.reference.assignmentId,
+    expectedVersion: 1, transactionId: "use-1"
+  };
+  const execution = executeActorCommand({ command, actorSystem: assignedSystem, authority, abilityRecord, idFactory: ids() });
+  assert.equal(execution.ok, true);
+  assert.equal(execution.update["system.resources"].pen.value, 8);
+  assert.equal(execution.update["system.resources"].pv.value, 8);
+  const replaySystem = { ...assignedSystem, actionLog: execution.update["system.actionLog"], progression: execution.update["system.progression"] };
+  assert.equal(executeActorCommand({ command: { ...command, expectedVersion: 2 }, actorSystem: replaySystem, authority, abilityRecord, idFactory: ids() }).reason, "duplicate");
 });
 
 test("concessão Alfa autoritativa é idempotente por versão e transação", () => {

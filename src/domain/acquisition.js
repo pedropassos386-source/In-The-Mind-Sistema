@@ -9,9 +9,14 @@ export function acquireNode({ node, nodes, progression, level, attributes, gmApp
   if (expectedVersion !== undefined && Number(expectedVersion) !== actualVersion) {
     return { ok: false, reason: "stale-state", expectedVersion, actualVersion, progression: current };
   }
+  const namespace = node.namespace ?? "";
+  const storageId = node.storageId ?? node.id;
+  const localAcquired = namespace
+    ? (current.acquiredNodes ?? []).filter((id) => id.startsWith(namespace)).map((id) => id.slice(namespace.length))
+    : (current.acquiredNodes ?? []);
   const eligibility = canAcquireNode(node, {
     nodes,
-    acquiredNodes: current.acquiredNodes ?? [],
+    acquiredNodes: localAcquired,
     level,
     attributes,
     gmApproved
@@ -30,7 +35,7 @@ export function acquireNode({ node, nodes, progression, level, attributes, gmApp
     wallet: walletId,
     delta: -cost,
     reason: `Compra de nó: ${node.title ?? node.id}`,
-    sourceId: node.id,
+    sourceId: storageId,
     contentVersion: node.version ?? 1
   });
   return {
@@ -42,7 +47,7 @@ export function acquireNode({ node, nodes, progression, level, attributes, gmApp
       version: actualVersion + 1,
       wallets: { ...current.wallets, [walletId]: { ...wallet, spent: Number(wallet.spent ?? 0) + cost } },
       ledger,
-      acquiredNodes: [...(current.acquiredNodes ?? []), node.id]
+      acquiredNodes: [...(current.acquiredNodes ?? []), storageId]
     }
   };
 }
@@ -64,13 +69,14 @@ export function reverseNodeAcquisition({ node, nodes, progression, expectedVersi
   if ((progression.ledger ?? []).some((entry) => entry.transactionId === transaction?.transactionId)) {
     return { ok: false, reason: "duplicate", progression };
   }
-  if (!(progression.acquiredNodes ?? []).includes(node.id)) return { ok: false, reason: "not-acquired", progression };
+  const storageId = node.storageId ?? node.id;
+  if (!(progression.acquiredNodes ?? []).includes(storageId)) return { ok: false, reason: "not-acquired", progression };
   const dependent = (nodes ?? []).find((candidate) =>
-    candidate.id !== node.id && (progression.acquiredNodes ?? []).includes(candidate.id) && referencesNode(candidate.prerequisite, node.id));
+    candidate.id !== node.id && (progression.acquiredNodes ?? []).includes(candidate.storageId ?? candidate.id) && referencesNode(candidate.prerequisite, node.id));
   if (dependent) return { ok: false, reason: "dependent-node", dependentId: dependent.id, progression };
   const reversals = new Set((progression.ledger ?? []).map(({ reversalOf }) => reversalOf).filter(Boolean));
   const original = [...(progression.ledger ?? [])].reverse().find((entry) =>
-    entry.sourceId === node.id && entry.delta < 0 && !reversals.has(entry.entryId));
+    entry.sourceId === storageId && entry.delta < 0 && !reversals.has(entry.entryId));
   const refund = original ? Math.abs(Number(original.delta)) : 0;
   const walletId = original?.wallet ?? node.wallet ?? "psv";
   const wallet = progression.wallets[walletId];
@@ -80,7 +86,7 @@ export function reverseNodeAcquisition({ node, nodes, progression, expectedVersi
     wallet: walletId,
     delta: refund,
     reason: `Estorno: ${original.reason}`,
-    sourceId: node.id,
+    sourceId: storageId,
     grantKey: `reversal:${original.entryId}`,
     reversalOf: original.entryId
   });
@@ -96,7 +102,7 @@ export function reverseNodeAcquisition({ node, nodes, progression, expectedVersi
         [walletId]: { ...wallet, spent: Math.max(0, Number(wallet?.spent ?? 0) - refund) }
       },
       ledger,
-      acquiredNodes: progression.acquiredNodes.filter((id) => id !== node.id)
+      acquiredNodes: progression.acquiredNodes.filter((id) => id !== storageId)
     }
   };
 }

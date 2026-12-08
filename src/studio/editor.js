@@ -50,11 +50,35 @@ export function addTreeNode(tree, { id, title, x = 0, y = 0 }) {
   };
 }
 
-export function moveTreeNode(tree, nodeId, x, y) {
+export function moveTreeNode(tree, nodeId, x, y, gridSize = 1) {
+  if (!(tree.nodes ?? []).some(({ id }) => id === nodeId)) throw new RangeError("Nó não encontrado.");
+  const size = Number.isFinite(Number(gridSize)) && Number(gridSize) > 0 ? Number(gridSize) : 1;
+  const snap = (value) => Math.round(Number(value) / size) * size;
+  return {
+    ...structuredClone(tree),
+    nodes: tree.nodes.map((node) => node.id === nodeId ? { ...node, x: snap(x), y: snap(y) } : structuredClone(node))
+  };
+}
+
+export function duplicateTreeNode(tree, nodeId, newId) {
+  const existing = (tree.nodes ?? []).find(({ id }) => id === nodeId);
+  if (!existing) throw new RangeError("Nó não encontrado.");
+  const id = String(newId ?? "").trim();
+  if (!id) throw new TypeError("Duplicação exige novo id.");
+  if ((tree.nodes ?? []).some((node) => node.id === id)) throw new RangeError("ID de nó duplicado.");
+  const duplicate = { ...structuredClone(existing), id, title: `${existing.title} (cópia)`, x: Number(existing.x ?? 0) + 30, y: Number(existing.y ?? 0) + 30 };
+  return { ...structuredClone(tree), nodes: [...tree.nodes.map((node) => structuredClone(node)), duplicate] };
+}
+
+export function removeTreeNode(tree, nodeId) {
   if (!(tree.nodes ?? []).some(({ id }) => id === nodeId)) throw new RangeError("Nó não encontrado.");
   return {
     ...structuredClone(tree),
-    nodes: tree.nodes.map((node) => node.id === nodeId ? { ...node, x: Math.round(Number(x)), y: Math.round(Number(y)) } : structuredClone(node))
+    nodes: tree.nodes.filter(({ id }) => id !== nodeId).map((node) => structuredClone(node)),
+    edges: (tree.edges ?? []).filter(({ from, to }) => from !== nodeId && to !== nodeId).map((edge) => structuredClone(edge)),
+    requirementGroups: (tree.requirementGroups ?? []).filter(({ target }) => target !== nodeId).map((group) => ({
+      ...structuredClone(group), requirements: (group.requirements ?? []).filter((id) => id !== nodeId)
+    }))
   };
 }
 
@@ -92,8 +116,8 @@ export function connectTreeNodes(tree, { from, to, role = "requirement", groupId
 
 export function setTreeBackground(tree, uri) {
   const value = String(uri ?? "").trim();
-  if (value && (!/^systems\/in-the-mind\/[A-Za-z0-9_./-]+$/u.test(value) || value.includes(".."))) {
-    throw new RangeError("Fundo deve ser um caminho local seguro dentro do sistema.");
+  if (value && (value.includes("..") || !/^(?:systems\/in-the-mind|worlds\/[A-Za-z0-9_.-]+)\/[A-Za-z0-9_./ -]+$/u.test(value))) {
+    throw new RangeError("Fundo deve ser um asset local seguro do sistema ou do mundo.");
   }
   return { ...structuredClone(tree), background: value };
 }

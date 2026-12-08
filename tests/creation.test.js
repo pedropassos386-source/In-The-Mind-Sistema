@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { finalizeCreation, validateCreationDraft } from "../src/domain/creation.js";
+import { createContentDraft, publishContentSnapshot } from "../src/domain/content.js";
 
 function system() {
   return {
@@ -14,6 +15,7 @@ function system() {
     skills: { vigor: { bt: 0 } },
     level: 1,
     energyBonus: 0,
+    contentAssignments: [],
     progression: {
       version: 0,
       wallets: Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((id) => [id, { received: 0, spent: 0 }])),
@@ -40,6 +42,23 @@ test("wizard Alfa valida orçamento e gera concessões uma única vez", () => {
   assert.equal(result.update["system.creationComplete"], true);
   assert.equal(result.update["system.derivedInitialized"], true);
   assert.equal(finalizeCreation({ actorId: "a", system: { ...system(), creationComplete: true }, draft, expectedVersion: 0 }).reason, "already-complete");
+});
+
+test("wizard fixa classe/raça publicada e recusa seleção ausente", () => {
+  const classRecord = publishContentSnapshot(createContentDraft({
+    definition: { id: "demo.class", enabled: false }, contentType: "class", definitionId: "demo.class",
+    definitionVersion: "0.1.0", name: "Classe demo", createdBy: "gm", now: 1
+  }), { publishedBy: "gm", now: 2 });
+  const withClass = { ...structuredClone(draft), classRef: "demo.class@0.1.0" };
+  const result = finalizeCreation({
+    actorId: "a", system: system(), draft: withClass, availableContent: [classRecord],
+    assignmentIds: { "demo.class@0.1.0": "assigned-class" }, expectedVersion: 0,
+    transactionId: "create-with-class", entryIds: { pt: "pt2", psv: "psv2", pcl: "pcl2", prc: "prc2", pch: "pch2" },
+    createdBy: "gm", worldTime: 1, realTimestamp: 2
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.update["system.contentAssignments"][0].definitionVersion, "0.1.0");
+  assert.equal(finalizeCreation({ actorId: "a", system: system(), draft: withClass, availableContent: [], expectedVersion: 0 }).reason, "unavailable-content-selection");
 });
 
 test("wizard Oficial não inventa concessões e preserva rascunho", () => {

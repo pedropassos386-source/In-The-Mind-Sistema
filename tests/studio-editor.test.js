@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  addTreeNode, connectTreeNodes, decorateTreeForCanvas, deterministicJson,
-  moveTreeNode, reorderStep, setTreeBackground, updateAbilityFromFields, updateTreeNode
+  addTreeNode, connectTreeNodes, decorateTreeForCanvas, deterministicJson, duplicateTreeNode,
+  moveTreeNode, removeTreeNode, reorderStep, setTreeBackground, updateAbilityFromFields, updateTreeNode
 } from "../src/studio/editor.js";
 
 test("editor de habilidade atualiza campos visuais e ordena passos", () => {
@@ -41,11 +41,24 @@ test("editor rejeita ids duplicados e referências inválidas", () => {
   assert.throws(() => connectTreeNodes(tree, { from: "a", to: "missing" }), /existentes/u);
 });
 
+test("editor duplica, remove com limpeza de arestas e aplica snapping", () => {
+  let tree = addTreeNode({ wallet: "psv", nodes: [], edges: [] }, { id: "a", title: "A", x: 3, y: 7 });
+  tree = addTreeNode(tree, { id: "b", title: "B", x: 20, y: 20 });
+  tree = connectTreeNodes(tree, { from: "a", to: "b", role: "requirement" });
+  tree = duplicateTreeNode(tree, "a", "a-copy");
+  assert.equal(tree.nodes.find(({ id }) => id === "a-copy").title, "A (cópia)");
+  tree = moveTreeNode(tree, "a-copy", 47, 52, 20);
+  assert.equal(tree.nodes.find(({ id }) => id === "a-copy").x, 40);
+  tree = removeTreeNode(tree, "b");
+  assert.equal(tree.edges.length, 0);
+});
+
 test("fundo aceita apenas asset local seguro e não altera o grafo", () => {
   const tree = { nodes: [{ id: "a" }], edges: [] };
   const updated = setTreeBackground(tree, "systems/in-the-mind/data/assets/tree.svg");
   assert.equal(updated.background, "systems/in-the-mind/data/assets/tree.svg");
   assert.deepEqual(updated.nodes, tree.nodes);
+  assert.equal(setTreeBackground(tree, "worlds/itm-demo/art/tree bg.webp").background, "worlds/itm-demo/art/tree bg.webp");
   assert.throws(() => setTreeBackground(tree, "https://tracker.example/x.png"), /local seguro/u);
   assert.throws(() => setTreeBackground(tree, "systems/in-the-mind/../secret"), /local seguro/u);
 });

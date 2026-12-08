@@ -20,6 +20,7 @@
 .itm-character-sheet textarea,
 .itm-character-sheet button,
 .itm-studio input,
+.itm-studio select,
 .itm-studio textarea,
 .itm-studio button {
   color: inherit;
@@ -33,6 +34,13 @@
   border: 1px solid var(--itm-border, #424c5c);
 }
 
+.itm-studio input,
+.itm-studio select {
+  background: #0d1118;
+  border: 1px solid var(--itm-border, #424c5c);
+  min-height: 32px;
+}
+
 .itm-character-sheet button,
 .itm-studio button {
   min-height: 36px;
@@ -42,6 +50,8 @@
 .itm-character-sheet input:focus-visible,
 .itm-character-sheet select:focus-visible,
 .itm-studio button:focus-visible,
+.itm-studio input:focus-visible,
+.itm-studio select:focus-visible,
 .itm-studio textarea:focus-visible {
   outline: 3px solid var(--itm-blue, #82aed2);
   outline-offset: 2px;
@@ -293,6 +303,10 @@
 .itm-studio-node.is-secret { border-color: var(--itm-violet, #b6a1dc); }
 
 .itm-tree-node.is-acquired { border-color: var(--itm-gold); box-shadow: inset 0 0 0 1px var(--itm-gold); }
+.itm-tree-node.is-available { border-color: var(--itm-green, #83b59a); }
+.itm-tree-node.is-available::after { color: var(--itm-green, #83b59a); content: "Disponível"; font-weight: 700; }
+.itm-tree-node.is-unavailable { border-style: dashed; opacity: 0.72; }
+.itm-tree-node.is-unavailable::after { color: var(--itm-muted); content: "Bloqueado ou indisponível"; font-weight: 700; }
 
 .itm-studio-nav {
   border-bottom: 1px solid var(--itm-border);
@@ -374,6 +388,21 @@
 .itm-tree-layer .itm-studio-node:active { cursor: grabbing; }
 .itm-node-editor { background: var(--itm-elevated); border: 1px solid var(--itm-border); margin-top: 0.6rem; padding: 0.6rem; }
 .itm-node-editor h3 { flex-basis: 100%; }
+
+.itm-content-catalog {
+  background: linear-gradient(135deg, rgb(37 46 58 / 96%), rgb(17 21 28 / 96%));
+  border: 1px solid var(--itm-gold);
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+}
+
+.itm-content-catalog > header { align-items: center; display: flex; gap: 0.75rem; justify-content: space-between; }
+.itm-content-catalog h2 { margin: 0; }
+.itm-catalog-grid { display: grid; gap: 0.55rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.itm-catalog-grid article { background: var(--itm-surface); border: 1px solid var(--itm-border); border-radius: 6px; display: grid; gap: 0.3rem; padding: 0.55rem; }
+.itm-catalog-grid article.is-selected { border-color: var(--itm-violet, #b6a1dc); box-shadow: inset 0 0 0 1px var(--itm-violet, #b6a1dc); }
+.itm-catalog-grid article.is-archived { opacity: 0.58; }
 
 .itm-creation-wizard {
   --itm-border: #424c5c;

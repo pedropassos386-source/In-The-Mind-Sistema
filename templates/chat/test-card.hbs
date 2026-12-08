@@ -10,4 +10,8 @@
     <dt>Vantagem</dt><dd>{{test.advantage}}</dd>
   </dl>
   <p><strong>Fórmula:</strong> {{test.formula}}</p>
+  {{#if event.triggered}}
+    <p class="itm-event-proposal"><strong>Acontecimento {{event.polarity}}:</strong> natural {{event.natural}} efetivo. O resultado adicional é contextual e aguarda resolução pertinente do Mestre.</p>
+  {{/if}}
+  {{#if event.discardedNaturals.length}}<p><small>Dados descartados: {{event.discardedNaturals}}. A política para extremos descartados permanece pendente.</small></p>{{/if}}
 </section>

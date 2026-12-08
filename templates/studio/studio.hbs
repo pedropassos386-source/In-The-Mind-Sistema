@@ -12,13 +12,33 @@
     <strong>Presets:</strong> {{presets.presets.length}} no lote 1
   </section>
 
+  <section class="itm-content-catalog" aria-label="Catálogo de conteúdo do mundo">
+    <header><div><h2>Catálogo versionado</h2><p>Rascunhos editáveis e snapshots publicados imutáveis.</p></div>
+      <span><button type="button" data-action="new-content">Novo conteúdo</button><button type="button" data-action="import-content">Importar JSON</button></span>
+    </header>
+    <div class="itm-catalog-grid">
+      {{#each catalog}}
+        <article class="{{#if archived}}is-archived{{/if}} {{#if selected}}is-selected{{/if}}">
+          <strong>{{name}}</strong><small>{{contentType}} • {{definitionId}}@{{definitionVersion}}</small><span>{{status}}{{#if archived}} • arquivado{{/if}}</span>
+          <div class="itm-actions">
+            {{#if editable}}<button type="button" data-action="select-content" data-item-id="{{itemId}}">Editar</button>{{/if}}
+            {{#if assignable}}<button type="button" data-action="assign-content" data-item-id="{{itemId}}">Atribuir</button>{{/if}}
+            <button type="button" data-action="duplicate-content" data-item-id="{{itemId}}">Duplicar/revisar</button>
+            <button type="button" data-action="export-content" data-item-id="{{itemId}}">Exportar</button>
+            <button type="button" data-action="archive-content" data-item-id="{{itemId}}">Arquivar</button>
+          </div>
+        </article>
+      {{else}}<p>O catálogo ainda não possui Items de conteúdo.</p>{{/each}}
+    </div>
+  </section>
+
   {{#unless definitionValidation.valid}}
     <section class="itm-validation-errors"><h2>Erros</h2>{{#each definitionValidation.errors}}<p>{{this}}</p>{{/each}}</section>
   {{/unless}}
 
   <nav class="itm-studio-nav" aria-label="Editores disponíveis">
     <a class="is-active" href="#itm-ability-editor">Habilidade</a><a href="#itm-tree-editor">Árvore</a>
-    <span title="Fora do escopo desta etapa">Classes e raças: não disponíveis</span>
+    <a href="#itm-class-editor">Classe demonstrativa</a><a href="#itm-race-editor">Raça demonstrativa</a><a href="#itm-event-table-editor">Acontecimentos</a>
   </nav>
 
   <section id="itm-ability-editor" class="itm-editor-grid">
@@ -60,7 +80,7 @@
       <div class="itm-actions">
         <button type="submit"><i class="fas fa-floppy-disk"></i> Validar e salvar</button>
         <button type="button" data-action="simulate"><i class="fas fa-flask"></i> Simular</button>
-        <button type="button" data-action="publish"><i class="fas fa-box-archive"></i> Publicar snapshot</button>
+        <button type="button" data-action="publish" data-content-type="ability"><i class="fas fa-box-archive"></i> Publicar habilidade</button>
       </div>
     </div>
     <aside class="itm-simulation">
@@ -83,8 +103,14 @@
     <div class="itm-tree-toolbar">
       <input type="search" data-tree-search placeholder="Buscar nós" aria-label="Buscar nós">
       <input name="treeBackground" value="{{treeBackground}}" placeholder="systems/in-the-mind/.../fundo.svg" aria-label="Imagem de fundo local">
+      <button type="button" data-action="pick-background">Escolher arte…</button>
       <button type="button" data-action="update-background">Aplicar fundo</button>
       <button type="button" data-action="add-node">Novo nó</button>
+      <button type="button" data-action="duplicate-node">Duplicar selecionado</button>
+      <button type="button" data-action="remove-node">Remover selecionado</button>
+      <button type="button" data-action="undo-tree" aria-label="Desfazer alteração da árvore">Desfazer</button>
+      <button type="button" data-action="redo-tree" aria-label="Refazer alteração da árvore">Refazer</button>
+      <label><input name="treeSnap" type="checkbox" checked> Grade 20 px</label>
       <button type="button" data-action="fit-tree">Ajustar à tela</button>
       <details><summary>Legenda</summary><span class="edge-requirement">Requisito</span> <span class="edge-alternative">Alternativa</span> <span class="edge-crossRef">Referência cruzada</span> <span class="edge-decorative">Decoração</span></details>
     </div>
@@ -122,5 +148,60 @@
       <input name="node.requirements" placeholder="ids separados por vírgula" aria-label="Requisitos">
       <button type="button" data-action="update-node">Aplicar ao rascunho</button>
     </aside>
+    <div class="itm-actions"><button type="button" data-action="publish" data-content-type="tree"><i class="fas fa-box-archive"></i> Publicar árvore</button></div>
+  </section>
+
+  <section id="itm-class-editor" class="itm-panel itm-archetype-editor">
+    <h2>Editor de classe — somente demonstração</h2>
+    <p>Este formulário cria contratos experimentais; não homologa classe, progressão ou concessões.</p>
+    {{#if classDefinition}}
+      <div class="itm-visual-form">
+        <label>Nome <input name="class.name" value="{{classDefinition.name}}"></label>
+        <label>Arte local <input name="class.art" value="{{classDefinition.art}}"></label>
+        <label class="itm-full-row">Descrição <textarea name="class.description">{{classDefinition.description}}</textarea></label>
+        <label>Requisitos <input name="class.requirements" value="{{classFields.requirements}}" placeholder="itens separados por vírgula"></label>
+        <label>Recursos <input name="class.resources" value="{{classFields.resources}}"></label>
+        <label>Proficiências <input name="class.proficiencies" value="{{classFields.proficiencies}}"></label>
+        <label>Subclasses <input name="class.subclasses" value="{{classFields.subclasses}}"></label>
+        <label>Árvores versionadas <input name="class.treeRefs" value="{{classFields.treeRefs}}"></label>
+        <label>Habilidades versionadas <input name="class.abilityRefs" value="{{classFields.abilityRefs}}"></label>
+      </div>
+      <button type="button" data-action="save-archetype" data-content-type="class">Salvar classe demonstrativa</button>
+    {{else}}<p>Crie ou selecione um rascunho do tipo <code>class</code> no catálogo.</p>{{/if}}
+  </section>
+
+  <section id="itm-race-editor" class="itm-panel itm-archetype-editor">
+    <h2>Editor de raça — somente demonstração</h2>
+    <p>Tamanho, movimento e fórmulas só devem ser preenchidos quando houver fonte ou decisão experimental explícita.</p>
+    {{#if raceDefinition}}
+      <div class="itm-visual-form">
+        <label>Nome <input name="race.name" value="{{raceDefinition.name}}"></label>
+        <label>Arte local <input name="race.art" value="{{raceDefinition.art}}"></label>
+        <label class="itm-full-row">Descrição <textarea name="race.description">{{raceDefinition.description}}</textarea></label>
+        <label>Linhagens <input name="race.lineages" value="{{raceFields.lineages}}"></label>
+        <label>Modificadores <input name="race.modifiers" value="{{raceFields.modifiers}}"></label>
+        <label>Proficiências <input name="race.proficiencies" value="{{raceFields.proficiencies}}"></label>
+        <label>Resistências <input name="race.resistances" value="{{raceFields.resistances}}"></label>
+        <label>Habilidades versionadas <input name="race.abilityRefs" value="{{raceFields.abilityRefs}}"></label>
+        <label>Limitações <input name="race.limitations" value="{{raceFields.limitations}}"></label>
+        <label>Árvores versionadas <input name="race.treeRefs" value="{{raceFields.treeRefs}}"></label>
+      </div>
+      <button type="button" data-action="save-archetype" data-content-type="race">Salvar raça demonstrativa</button>
+    {{else}}<p>Crie ou selecione um rascunho do tipo <code>race</code> no catálogo.</p>{{/if}}
+  </section>
+
+  <section id="itm-event-table-editor" class="itm-panel itm-archetype-editor">
+    <h2>Editor de tabela de acontecimentos</h2>
+    <p>Intervalos e pesos são validados; o texto não vira consequência fixa universal sem regra e contexto.</p>
+    {{#if eventTableDefinition}}
+      <div class="itm-visual-form">
+        <label>Nome <input name="eventTable.name" value="{{eventTableDefinition.name}}"></label>
+        <label>Dado <select name="eventTable.faces"><option value="6" {{#if (eq eventTableDefinition.faces 6)}}selected{{/if}}>D6</option><option value="10" {{#if (eq eventTableDefinition.faces 10)}}selected{{/if}}>D10</option><option value="12" {{#if (eq eventTableDefinition.faces 12)}}selected{{/if}}>D12</option><option value="20" {{#if (eq eventTableDefinition.faces 20)}}selected{{/if}}>D20</option></select></label>
+        <label>Contexto <input name="eventTable.context" value="{{eventTableDefinition.context}}"></label>
+        <label>Polaridade <select name="eventTable.polarity"><option value="negative" {{#if (eq eventTableDefinition.polarity 'negative')}}selected{{/if}}>Negativa</option><option value="positive" {{#if (eq eventTableDefinition.polarity 'positive')}}selected{{/if}}>Positiva</option><option value="manual" {{#if (eq eventTableDefinition.polarity 'manual')}}selected{{/if}}>Manual</option></select></label>
+        <label class="itm-full-row">Entradas (intervalos/pesos declarativos) <textarea name="eventTable.entries" class="itm-code-editor">{{eventTableEntries}}</textarea></label>
+      </div>
+      <button type="button" data-action="save-event-table">Validar e salvar tabela</button>
+    {{else}}<p>Crie ou selecione um rascunho <code>eventTable</code> no catálogo.</p>{{/if}}
   </section>
 </form>

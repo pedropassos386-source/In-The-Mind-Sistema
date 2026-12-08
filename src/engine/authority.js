@@ -5,10 +5,12 @@ import { promoteSkill, reverseSkillPromotion } from "../domain/skill-progression
 import { finalizeCreation } from "../domain/creation.js";
 import { changeLevel } from "../domain/level.js";
 import { recalculateDerivedState } from "../domain/derived.js";
+import { assignContentSnapshot } from "../domain/content.js";
+import { executeAbility } from "./ability.js";
 
 export const AUTHORITATIVE_COMMANDS = Object.freeze([
   "alpha.grant", "skill.promote", "skill.reverse", "node.acquire", "node.reverse",
-  "creation.finalize", "level.set", "derived.recalculate", "content.publish"
+  "creation.finalize", "level.set", "derived.recalculate", "content.assign", "ability.execute", "content.publish"
 ]);
 
 function metadata(command, authority, idFactory, now) {
@@ -25,7 +27,7 @@ function metadata(command, authority, idFactory, now) {
   };
 }
 
-export function executeActorCommand({ command, actorSystem, authority, tree, worldProfile, idFactory, now = Date.now }) {
+export function executeActorCommand({ command, actorSystem, authority, tree, contentRecord, abilityRecord, availableContent, worldProfile, idFactory, now = Date.now }) {
   if (!authority?.isGM) return { ok: false, reason: "gm-required" };
   if (!AUTHORITATIVE_COMMANDS.includes(command?.type) || command.type === "content.publish") {
     return { ok: false, reason: "unsupported-command" };
@@ -37,6 +39,8 @@ export function executeActorCommand({ command, actorSystem, authority, tree, wor
       system: actorSystem,
       draft: command.draft,
       worldProfile,
+      availableContent,
+      assignmentIds: Object.fromEntries((availableContent ?? []).map((record) => [`${record.definitionId}@${record.definitionVersion}`, idFactory()])),
       expectedVersion: command.expectedVersion,
       transactionId: command.transactionId,
       entryIds: Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((wallet) => [wallet, idFactory()])),
@@ -71,6 +75,71 @@ export function executeActorCommand({ command, actorSystem, authority, tree, wor
   if (command.type === "derived.recalculate") {
     const result = recalculateDerivedState(actorSystem);
     return { ...result, update: result.update };
+  }
+  if (command.type === "content.assign") {
+    const actualVersion = Number(actorSystem.progression?.version ?? 0);
+    if (Number(command.expectedVersion) !== actualVersion) return { ok: false, reason: "stale-state", actualVersion };
+    if (!contentRecord) return { ok: false, reason: "content-not-found" };
+    const assigned = assignContentSnapshot(actorSystem.contentAssignments ?? [], contentRecord, {
+      assignmentId: idFactory(),
+      assignedBy: authority.userId,
+      now: now()
+    });
+    if (!assigned.ok) return assigned;
+    const progression = {
+      ...actorSystem.progression,
+      version: actualVersion + 1,
+      milestones: [...(actorSystem.progression?.milestones ?? []), {
+        id: `content:${command.transactionId}`,
+        transactionId: command.transactionId,
+        type: "content-assignment",
+        assignmentId: assigned.reference.assignmentId,
+        contentType: assigned.reference.contentType,
+        createdBy: authority.userId,
+        worldTime: authority.worldTime,
+        realTimestamp: now()
+      }]
+    };
+    return {
+      ok: true,
+      reference: assigned.reference,
+      update: { "system.contentAssignments": assigned.assignments, "system.progression": progression }
+    };
+  }
+  if (command.type === "ability.execute") {
+    const actualVersion = Number(actorSystem.progression?.version ?? 0);
+    if (Number(command.expectedVersion) !== actualVersion) return { ok: false, reason: "stale-state", actualVersion };
+    if (!abilityRecord || abilityRecord.status !== "published") return { ok: false, reason: "ability-not-published" };
+    if ((actorSystem.actionLog ?? []).some((entry) => entry.transactionId === command.transactionId)) {
+      return { ok: false, reason: "duplicate" };
+    }
+    const execution = executeAbility(abilityRecord.definition, {
+      resources: actorSystem.resources,
+      conditions: actorSystem.conditions ?? []
+    }, { references: command.references ?? {} });
+    if (!execution.ok) return { ok: false, reason: "execution-failed", execution };
+    const progression = { ...actorSystem.progression, version: actualVersion + 1 };
+    const action = {
+      transactionId: command.transactionId,
+      type: "ability",
+      assignmentId: command.assignmentId,
+      definitionId: abilityRecord.definitionId,
+      definitionVersion: abilityRecord.definitionVersion,
+      createdBy: authority.userId,
+      worldTime: authority.worldTime,
+      realTimestamp: now(),
+      outcome: "applied"
+    };
+    return {
+      ok: true,
+      execution,
+      update: {
+        "system.resources": execution.after.resources,
+        "system.conditions": execution.after.conditions,
+        "system.actionLog": [...(actorSystem.actionLog ?? []), action],
+        "system.progression": progression
+      }
+    };
   }
   if (command.type === "alpha.grant") {
     const entryIds = Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((wallet) => [wallet, idFactory()]));
@@ -111,9 +180,23 @@ export function executeActorCommand({ command, actorSystem, authority, tree, wor
   }
   const node = tree?.nodes?.find(({ id }) => id === command.nodeId);
   if (!node) return { ok: false, reason: "unknown-node" };
+  const namespace = tree.contentRef
+    ? `${tree.contentRef.definitionId}@${tree.contentRef.definitionVersion}:`
+    : "";
+  const runtimeNodes = tree.nodes.map((candidate) => ({
+    ...candidate,
+    namespace,
+    storageId: `${namespace}${candidate.id}`
+  }));
+  const runtimeNode = runtimeNodes.find(({ id }) => id === command.nodeId);
   const args = {
-    node: { ...node, wallet: tree.wallet },
-    nodes: tree.nodes,
+    node: {
+      ...runtimeNode,
+      wallet: tree.wallet,
+      contentRef: tree.contentRef,
+      version: tree.contentRef?.definitionVersion ?? node.version
+    },
+    nodes: runtimeNodes,
     progression: actorSystem.progression,
     expectedVersion: command.expectedVersion,
     transaction

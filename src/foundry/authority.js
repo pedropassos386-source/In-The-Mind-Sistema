@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "../domain/catalog.js";
 import { validateStudioDefinition } from "../domain/studio.js";
 import { executeActorCommand } from "../engine/authority.js";
+import { actorAssignedContent, resolvePublishedContent, worldContentCatalog } from "./content.js";
 
 const CHANNEL = `system.${SYSTEM_ID}`;
 const actorQueues = new Map();
@@ -20,7 +21,35 @@ async function executeAsGM(command) {
   if (!globalThis.game.user.isGM) return { ok: false, reason: "gm-required" };
   const actor = globalThis.game.actors.get(command.actorId);
   if (!actor) return { ok: false, reason: "unknown-actor" };
-  const tree = command.type.startsWith("node.") ? await loadTree() : null;
+  let tree = null;
+  let contentRecord = null;
+  let abilityRecord = null;
+  if (command.type.startsWith("node.")) {
+    const assigned = actorAssignedContent(actor, "tree").find(({ reference }) =>
+      !command.assignmentId || reference.assignmentId === command.assignmentId);
+    if (assigned) {
+      tree = {
+        ...assigned.record.definition,
+        contentRef: {
+          definitionId: assigned.record.definitionId,
+          definitionVersion: assigned.record.definitionVersion
+        }
+      };
+    } else if (globalThis.game.settings.get(SYSTEM_ID, "enableDemoContent")) {
+      tree = await loadTree();
+    }
+  }
+  if (command.type === "content.assign") {
+    contentRecord = resolvePublishedContent({
+      definitionId: command.definitionId,
+      definitionVersion: command.definitionVersion
+    })?.record ?? null;
+  }
+  if (command.type === "ability.execute") {
+    const assigned = actorAssignedContent(actor, "ability").find(({ reference }) =>
+      reference.assignmentId === command.assignmentId);
+    abilityRecord = assigned?.record ?? null;
+  }
   const result = executeActorCommand({
     command,
     actorSystem: actor.system,
@@ -30,7 +59,10 @@ async function executeAsGM(command) {
       worldTime: globalThis.game.time.worldTime
     },
     worldProfile: globalThis.game.settings.get(SYSTEM_ID, "ruleProfile"),
+    availableContent: worldContentCatalog({ status: "published" }).map(({ record }) => record),
     tree,
+    contentRecord,
+    abilityRecord,
     idFactory: () => globalThis.foundry.utils.randomID()
   });
   if (result.ok) {

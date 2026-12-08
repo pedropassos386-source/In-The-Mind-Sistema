@@ -59,6 +59,15 @@
         {{/each}}
       </section>
 
+      <section class="itm-panel" aria-label="Conteúdo publicado atribuído">
+        <h2>Habilidades atribuídas</h2>
+        {{#each itm.assignedAbilities}}
+          <article><strong>{{name}}</strong> <small>{{definitionId}}@{{definitionVersion}}</small>
+            <button type="button" data-action="execute-ability" data-assignment-id="{{assignmentId}}" {{#unless canExecute}}disabled{{/unless}}>Usar</button>
+          </article>
+        {{else}}<p>Nenhuma habilidade publicada foi atribuída.</p>{{/each}}
+      </section>
+
       <section class="itm-attributes">
         {{#each itm.attributes}}
           <article class="itm-attribute">
@@ -106,15 +115,16 @@
     </div>
 
     <div class="tab itm-tree-view" data-group="primary" data-tab="survival">
-      <header><div><h2>{{itm.survivalTree.title}}</h2><p>Exemplo editável do perfil Alfa; não é catálogo oficial.</p></div><span class="itm-status-badge">playtest</span></header>
+      <header><div><h2>{{itm.survivalTree.title}}</h2><p>Snapshot publicado e fixado por versão; fixtures só aparecem quando o modo de demonstração está ativo.</p></div><span class="itm-status-badge">{{itm.survivalTree.status}}</span></header>
       <div class="itm-tree-toolbar"><input type="search" placeholder="Buscar habilidade" aria-label="Buscar habilidade"><button type="button">Legenda</button><button type="button">Ajustar à tela</button></div>
       <div class="itm-tree-list">
         {{#each itm.survivalTree.nodes}}
-          <article class="itm-tree-node {{#if (eq visibility 'secret')}}is-secret{{/if}} {{#if acquired}}is-acquired{{/if}}">
+          <article class="itm-tree-node {{#if (eq visibility 'secret')}}is-secret{{/if}} {{#if acquired}}is-acquired{{else}}{{#if available}}is-available{{else}}is-unavailable{{/if}}{{/if}}">
             <strong>{{title}}</strong><small>{{cost}} PSV • {{id}}</small>
             {{#if placeholder}}<span>Conteúdo ainda não revelado.</span>{{else}}
               {{#if prerequisite}}<span>Possui pré-requisitos</span>{{else}}<span>Nó inicial</span>{{/if}}
-              {{#if acquired}}<span>✓ Adquirido</span>{{#if @root.itm.isGM}}<button type="button" data-action="reverse-node" data-node-id="{{id}}">Estornar</button>{{/if}}{{else}}<button type="button" data-action="acquire-node" data-node-id="{{id}}" {{#unless purchasable}}disabled{{/unless}}>Aprender</button>{{/if}}
+              {{#if blockedReason}}<span>Indisponível: {{blockedReason}}</span>{{/if}}
+              {{#if acquired}}<span>✓ Adquirido</span>{{#if @root.itm.isGM}}<button type="button" data-action="reverse-node" data-node-id="{{id}}" data-assignment-id="{{@root.itm.survivalTree.assignmentId}}">Estornar</button>{{/if}}{{else}}<button type="button" data-action="acquire-node" data-node-id="{{id}}" data-assignment-id="{{@root.itm.survivalTree.assignmentId}}" {{#unless purchasable}}disabled{{/unless}}>Aprender</button>{{/if}}
             {{/if}}
           </article>
         {{/each}}

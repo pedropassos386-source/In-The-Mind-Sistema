@@ -3,7 +3,7 @@
     "types": ["character"],
     "templates": {
       "base": {
-        "schemaVersion": 4,
+        "schemaVersion": 6,
         "profile": "official",
         "creationComplete": false,
         "derivedInitialized": false,
@@ -21,6 +21,8 @@
           "history": "",
           "objectives": ""
         },
+        "psychology": { "fears": "", "traumas": "", "likes": "", "comforts": "" },
+        "contentSelections": { "classRef": "", "raceRef": "", "subclassRef": "", "lineageRef": "" },
         "attributes": {
           "for": { "value": 10 },
           "des": { "value": 10 },
@@ -54,6 +56,9 @@
           "acquiredNodes": [],
           "milestones": []
         },
+        "contentAssignments": [],
+        "actionLog": [],
+        "conditions": [],
         "energyBonus": 0,
         "skills": {},
         "notes": ""
@@ -72,7 +77,7 @@
       },
       "versioned": {
         "definitionId": "",
-        "definitionVersion": 1
+        "definitionVersion": "0.1.0"
       }
     },
     "ability": {

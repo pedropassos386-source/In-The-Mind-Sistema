@@ -1,51 +1,78 @@
 <form class="itm-creation-wizard">
-  <header><h1>Criação de personagem</h1><p>Etapa {{draft.step}} de 5. O rascunho é salvo ao avançar ou voltar.</p></header>
+  <header><h1>Criação de personagem</h1><p>Etapa {{draft.step}} de 9. O Mestre salva um rascunho retomável a cada avanço.</p></header>
   <input type="hidden" name="step" value="{{draft.step}}">
 
   {{#if (eq draft.step 1)}}
-    <section><h2>Perfil da mesa</h2>
-      <label><input type="radio" name="profile" value="official" {{#if (eq draft.profile 'official')}}checked{{/if}}> Oficial 0.2 — lacunas permanecem indisponíveis</label>
+    <section><h2>Identidade e perfil do mundo</h2>
+      <label><input type="radio" name="profile" value="official" {{#if (eq draft.profile 'official')}}checked{{/if}}> Oficial 0.2 — lacunas indisponíveis</label>
       <label><input type="radio" name="profile" value="alpha" {{#if (eq draft.profile 'alpha')}}checked{{/if}}> Alfa experimental — valores delegados, não cânone</label>
-      <p class="itm-rule-note">O perfil Alfa é material de playtest. Ele não homologa classes, raças ou regras pendentes.</p>
-    </section>
-  {{/if}}
-
-  {{#if (eq draft.step 2)}}
-    <section><h2>Identidade e nível</h2>
       <label>Nome <input name="identity.name" value="{{draft.identity.name}}" required></label>
       <label>Pronomes <input name="identity.pronouns" value="{{draft.identity.pronouns}}"></label>
       <label>Origem <input name="identity.origin" value="{{draft.identity.origin}}"></label>
       <label>Nível inicial <input name="level" type="number" min="1" value="{{draft.level}}"></label>
-      <label>História <textarea name="identity.history">{{draft.identity.history}}</textarea></label>
-      <label>Objetivos <textarea name="identity.objectives">{{draft.identity.objectives}}</textarea></label>
+      <p class="itm-rule-note">O perfil precisa coincidir com a configuração do mundo e será revalidado pelo GM.</p>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 2)}}
+    <section><h2>Raça e linhagem</h2>
+      <label>Snapshot de raça <select name="raceRef"><option value="">Não definida</option>{{#each raceOptions}}<option value="{{value}}" {{#if (eq ../draft.raceRef value)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Linhagem <input name="lineageRef" value="{{draft.lineageRef}}" placeholder="Somente se a definição publicada oferecer"></label>
+      <p>Conteúdo não homologado pode ser omitido. A ausência não cria bônus, movimento ou tamanho por suposição.</p>
     </section>
   {{/if}}
 
   {{#if (eq draft.step 3)}}
-    <section><h2>Atributos</h2>
-      <p>{{#if isAlpha}}Alfa: valores 8–15, orçamento 27.{{else}}Oficial: informe somente valores autorizados pelo Mestre; nenhuma regra de compra pendente será aplicada.{{/if}}</p>
-      <div class="itm-wizard-attributes">{{#each attributes}}<label>{{label}} — {{name}} <input name="attributes.{{id}}" type="number" value="{{value}}"></label>{{/each}}</div>
+    <section><h2>Classe e subclasse</h2>
+      <label>Snapshot de classe <select name="classRef"><option value="">Não definida</option>{{#each classOptions}}<option value="{{value}}" {{#if (eq ../draft.classRef value)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Subclasse <input name="subclassRef" value="{{draft.subclassRef}}" placeholder="Somente se a definição publicada oferecer"></label>
+      <p>As definições demonstrativas continuam desativadas e identificadas como playtest.</p>
     </section>
   {{/if}}
 
   {{#if (eq draft.step 4)}}
-    <section><h2>Cinco carteiras</h2>
-      {{#if isAlpha}}<p>Concessão prevista para o nível {{draft.level}}:</p>{{else}}<p>No perfil Oficial, a classe homologada deverá definir concessões. Nenhum ponto será inventado.</p>{{/if}}
-      <div class="itm-wallets">{{#each wallets}}<article><strong>{{id}}</strong><span>{{#if ../isAlpha}}{{received}}{{else}}—{{/if}}</span></article>{{/each}}</div>
+    <section><h2>Atributos</h2>
+      <p>{{#if isAlpha}}Alfa: valores 8–15, orçamento experimental 27.{{else}}Oficial: informe somente valores autorizados pelo Mestre.{{/if}}</p>
+      <div class="itm-wizard-attributes">{{#each attributes}}<label>{{label}} — {{name}} <input name="attributes.{{id}}" type="number" value="{{value}}"></label>{{/each}}</div>
     </section>
   {{/if}}
 
   {{#if (eq draft.step 5)}}
-    <section><h2>Revisão final</h2>
-      <dl><dt>Perfil</dt><dd>{{draft.profile}}</dd><dt>Nome</dt><dd>{{draft.identity.name}}</dd><dt>Nível</dt><dd>{{draft.level}}</dd></dl>
+    <section><h2>Perícias</h2><p>BT será comprado depois pela carteira PT transacional. Esta etapa não concede treinamento gratuito.</p><label>Planejamento/anotações <textarea name="skillNotes">{{draft.skillNotes}}</textarea></label></section>
+  {{/if}}
+
+  {{#if (eq draft.step 6)}}
+    <section><h2>Distribuição de pontos</h2>
+      {{#if isAlpha}}<p>Concessão experimental prevista para o nível {{draft.level}}:</p>{{else}}<p>No Oficial, uma classe homologada deverá definir concessões.</p>{{/if}}
+      <div class="itm-wallets">{{#each wallets}}<article><strong>{{id}}</strong><span>{{#if ../isAlpha}}{{received}}{{else}}—{{/if}}</span></article>{{/each}}</div>
+      <label>Anotações <textarea name="distributionNotes">{{draft.distributionNotes}}</textarea></label>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 7)}}
+    <section><h2>História e perfil psicológico</h2>
+      <label>História <textarea name="identity.history">{{draft.identity.history}}</textarea></label><label>Objetivos <textarea name="identity.objectives">{{draft.identity.objectives}}</textarea></label>
+      <label>Medos <textarea name="psychology.fears">{{draft.psychology.fears}}</textarea></label><label>Traumas opcionais <textarea name="psychology.traumas">{{draft.psychology.traumas}}</textarea></label>
+      <label>Gostos e atividades agradáveis <textarea name="psychology.likes">{{draft.psychology.likes}}</textarea></label><label>Âncoras e locais de conforto <textarea name="psychology.comforts">{{draft.psychology.comforts}}</textarea></label>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 8)}}
+    <section><h2>Equipamento</h2><p>Seleção automática fica desativada enquanto não houver catálogo publicado e concessões autorizadas.</p><label>Planejamento/anotações <textarea name="equipmentNotes">{{draft.equipmentNotes}}</textarea></label></section>
+  {{/if}}
+
+  {{#if (eq draft.step 9)}}
+    <section><h2>Revisão e finalização</h2>
+      <dl><dt>Perfil</dt><dd>{{draft.profile}}</dd><dt>Nome</dt><dd>{{draft.identity.name}}</dd><dt>Nível</dt><dd>{{draft.level}}</dd><dt>Raça</dt><dd>{{draft.raceRef}}</dd><dt>Classe</dt><dd>{{draft.classRef}}</dd></dl>
       {{#unless validation.valid}}<div class="itm-validation-errors">{{#each validation.errors}}<p>{{this}}</p>{{/each}}</div>{{/unless}}
-      {{#if isAlpha}}{{#unless isGM}}<p class="itm-error">Um GM precisa confirmar o perfil Alfa e suas concessões.</p>{{/unless}}{{/if}}
+      {{#unless isGM}}<p class="itm-error">A finalização transacional exige o Mestre.</p>{{/unless}}
+      <p class="itm-rule-note">Confirmar inicializa SAN/PS/PEN uma única vez, fixa versões selecionadas e registra concessões Alfa sem duplicação.</p>
     </section>
   {{/if}}
 
   <footer class="itm-actions">
     {{#unless (eq draft.step 1)}}<button type="button" data-action="wizard-back">Voltar</button>{{/unless}}
-    {{#unless (eq draft.step 5)}}<button type="button" data-action="wizard-next">Salvar e avançar</button>{{/unless}}
-    {{#if (eq draft.step 5)}}<button type="button" data-action="wizard-finish" {{#unless validation.valid}}disabled{{/unless}}>Confirmar criação</button>{{/if}}
+    {{#unless (eq draft.step 9)}}<button type="button" data-action="wizard-next">Salvar e avançar</button>{{/unless}}
+    {{#if (eq draft.step 9)}}<button type="button" data-action="wizard-finish" {{#unless validation.valid}}disabled{{/unless}}>Confirmar criação</button>{{/if}}
   </footer>
 </form>

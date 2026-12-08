@@ -6,12 +6,14 @@ function clone(value) {
 }
 
 function amountOf(value, references) {
-  if (typeof value === "number") return value;
-  return evaluateFormula(String(value), references);
+  const amount = typeof value === "number" ? value : evaluateFormula(String(value), references);
+  if (!Number.isFinite(amount)) throw new RangeError("Valor de efeito deve ser finito.");
+  return amount;
 }
 
 function applyCost(state, cost, log, references) {
-  const amount = Math.max(0, amountOf(cost.amount, references));
+  const amount = amountOf(cost.amount, references);
+  if (amount < 0) throw new RangeError("Custo não pode ser negativo.");
   const resource = state.resources?.[cost.resource];
   if (!resource) throw new RangeError(`Recurso ausente: ${cost.resource}`);
   if (cost.resource === "pen" && cost.allowDebt) {
@@ -31,7 +33,9 @@ function applyStep(state, step, log, references) {
     const resource = state.resources?.[step.resource];
     if (!resource) throw new RangeError(`Recurso ausente: ${step.resource}`);
     const before = resource.value;
-    resource.value = Math.min(resource.max ?? Number.POSITIVE_INFINITY, before + amountOf(step.amount, references));
+    const amount = amountOf(step.amount, references);
+    if (amount < 0) throw new RangeError("Recuperação não pode ser negativa.");
+    resource.value = Math.min(resource.max ?? Number.POSITIVE_INFINITY, before + amount);
     log.push({ type: step.preset, resource: step.resource, before, after: resource.value });
   } else if (step.preset === "resource.consume") {
     applyCost(state, step, log, references);

@@ -1,5 +1,6 @@
 import { grantAlphaWallets, validateAlphaAttributes } from "./progression.js";
 import { initializeDerivedState } from "./derived.js";
+import { assignContentSnapshot, contentKey } from "./content.js";
 
 const ATTRIBUTE_IDS = ["for", "des", "con", "int", "sab", "car"];
 
@@ -21,13 +22,16 @@ export function validateCreationDraft(draft) {
   return { valid: errors.length === 0, errors, alpha };
 }
 
-export function finalizeCreation({ actorId, system, draft, worldProfile = draft?.profile, expectedVersion, transactionId, entryIds, createdBy, worldTime, realTimestamp }) {
+export function finalizeCreation({ actorId, system, draft, worldProfile = draft?.profile, availableContent = [], assignmentIds = {}, expectedVersion, transactionId, entryIds, createdBy, worldTime, realTimestamp }) {
   if (system.creationComplete) return { ok: false, reason: "already-complete" };
   const validation = validateCreationDraft(draft);
   if (!validation.valid) return { ok: false, reason: "invalid-draft", errors: validation.errors };
   if (!['official', 'alpha'].includes(worldProfile) || draft.profile !== worldProfile) {
     return { ok: false, reason: "world-profile-mismatch" };
   }
+  const selectedKeys = [draft.classRef, draft.raceRef].filter(Boolean);
+  const selectedRecords = selectedKeys.map((key) => availableContent.find((record) => contentKey(record) === key && record.status === "published"));
+  if (selectedRecords.some((record) => !record)) return { ok: false, reason: "unavailable-content-selection" };
   let progression = system.progression;
   if (draft.profile === "alpha") {
     const grant = grantAlphaWallets({
@@ -45,6 +49,14 @@ export function finalizeCreation({ actorId, system, draft, worldProfile = draft?
   for (const id of ATTRIBUTE_IDS) initializedSystem.attributes[id].value = Number(draft.attributes[id]);
   const derived = initializeDerivedState(initializedSystem);
   if (!derived.ok) return derived;
+  let contentAssignments = structuredClone(system.contentAssignments ?? []);
+  for (const record of selectedRecords) {
+    const assigned = assignContentSnapshot(contentAssignments, record, {
+      assignmentId: assignmentIds[contentKey(record)], assignedBy: createdBy, now: realTimestamp
+    });
+    if (!assigned.ok) return assigned;
+    contentAssignments = assigned.assignments;
+  }
   return {
     ok: true,
     update: {
@@ -58,10 +70,23 @@ export function finalizeCreation({ actorId, system, draft, worldProfile = draft?
         history: String(draft.identity.history ?? ""),
         objectives: String(draft.identity.objectives ?? "")
       },
+      "system.psychology": {
+        fears: String(draft.psychology?.fears ?? ""),
+        traumas: String(draft.psychology?.traumas ?? ""),
+        likes: String(draft.psychology?.likes ?? ""),
+        comforts: String(draft.psychology?.comforts ?? "")
+      },
+      "system.contentSelections": {
+        classRef: draft.classRef || "",
+        raceRef: draft.raceRef || "",
+        subclassRef: draft.subclassRef || "",
+        lineageRef: draft.lineageRef || ""
+      },
+      "system.contentAssignments": contentAssignments,
       ...attributeUpdates,
       ...derived.update,
       "system.progression": progression,
-      "system.creationDraft": { ...structuredClone(draft), step: 5 },
+      "system.creationDraft": { ...structuredClone(draft), step: 9 },
       "system.creationComplete": true
     }
   };

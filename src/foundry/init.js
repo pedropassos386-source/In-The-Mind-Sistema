@@ -5,6 +5,8 @@ import { ITMStudioApp } from "../studio/app.js";
 import { migrateWorldActors } from "../migrations/actor-v2.js";
 import { migrateWorldActorsV3 } from "../migrations/actor-v3.js";
 import { migrateWorldActorsV4 } from "../migrations/actor-v4.js";
+import { migrateWorldActorsV5 } from "../migrations/actor-v5.js";
+import { migrateWorldActorsV6 } from "../migrations/actor-v6.js";
 import { hasProtectedActorMutation, registerAuthoritySocket } from "./authority.js";
 
 export function registerFoundryHooks() {
@@ -39,8 +41,35 @@ export function registerFoundryHooks() {
     globalThis.game.settings.register(SYSTEM_ID, "studioTreeDraft", {
       scope: "world", config: false, type: String, default: "", restricted: true
     });
+    globalThis.game.settings.register(SYSTEM_ID, "studioSelectedAbility", {
+      scope: "world", config: false, type: String, default: "", restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "studioSelectedTree", {
+      scope: "world", config: false, type: String, default: "", restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "studioSelectedClass", {
+      scope: "world", config: false, type: String, default: "", restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "studioSelectedRace", {
+      scope: "world", config: false, type: String, default: "", restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "studioSelectedEventTable", {
+      scope: "world", config: false, type: String, default: "", restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "studioArchivedKeys", {
+      scope: "world", config: false, type: String, default: "[]", restricted: true
+    });
     globalThis.game.settings.register(SYSTEM_ID, "schemaVersion", {
       scope: "world", config: false, type: Number, default: 1, restricted: true
+    });
+    globalThis.game.settings.register(SYSTEM_ID, "enableDemoContent", {
+      name: "Habilitar conteúdo demonstrativo",
+      hint: "Expõe fixtures sandbox para testes. Não as transforma em regras oficiais.",
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: false,
+      restricted: true
     });
     globalThis.game.settings.registerMenu(SYSTEM_ID, "studio", {
       name: "ITM Studio",
@@ -62,16 +91,28 @@ export function registerFoundryHooks() {
     }
     return false;
   });
+  globalThis.Hooks.on("preUpdateItem", (item, changes, options, userId) => {
+    if (item.type !== "contentDefinition") return true;
+    const requester = globalThis.game.users.get(userId);
+    if (!requester?.isGM || !options?.itmContentPublish) return false;
+    if (item.system?.status === "published" || item.system?.payload?.status === "published") {
+      globalThis.ui.notifications.warn("Snapshots publicados são imutáveis; duplique para criar uma revisão.");
+      return false;
+    }
+    return true;
+  });
   globalThis.Hooks.once("ready", async () => {
     registerAuthoritySocket();
     if (!globalThis.game.user.isGM) return;
     const current = Number(globalThis.game.settings.get(SYSTEM_ID, "schemaVersion") ?? 1);
-    if (current >= 4) return;
+    if (current >= 6) return;
     let migrated = 0;
     if (current < 2) migrated += (await migrateWorldActors()).migrated;
     if (current < 3) migrated += (await migrateWorldActorsV3()).migrated;
-    migrated += (await migrateWorldActorsV4()).migrated;
-    await globalThis.game.settings.set(SYSTEM_ID, "schemaVersion", 4);
-    if (migrated > 0) globalThis.ui.notifications.info(`In The Mind: ${migrated} migração(ões) de Actor aplicadas até o schema 4.`);
+    if (current < 4) migrated += (await migrateWorldActorsV4()).migrated;
+    if (current < 5) migrated += (await migrateWorldActorsV5()).migrated;
+    migrated += (await migrateWorldActorsV6()).migrated;
+    await globalThis.game.settings.set(SYSTEM_ID, "schemaVersion", 6);
+    if (migrated > 0) globalThis.ui.notifications.info(`In The Mind: ${migrated} migração(ões) de Actor aplicadas até o schema 6.`);
   });
 }

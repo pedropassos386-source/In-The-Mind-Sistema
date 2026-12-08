@@ -55,3 +55,12 @@ test("engine reverte toda a transação quando um passo falha", () => {
   assert.equal(result.rolledBack, true);
   assert.deepEqual(result.after, snapshot);
 });
+
+test("engine rejeita custos negativos e não os converte em ação gratuita", () => {
+  const result = executeAbility({ costs: [{ resource: "pen", amount: -2 }], steps: [] }, {
+    resources: { pen: { value: 5, max: 10 } }
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /negativo/u);
+  assert.equal(result.after.resources.pen.value, 5);
+});

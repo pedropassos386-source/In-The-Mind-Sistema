@@ -34,17 +34,20 @@ test("ficha expõe as cinco áreas aprovadas", async () => {
   assert.match(source, /data-action="promote-skill"/u);
 });
 
-test("Studio oferece editores visuais sem classes ou raças", async () => {
+test("Studio oferece editores visuais e arquétipos apenas demonstrativos", async () => {
   const source = await readFile(new URL("../templates/studio/studio.hbs", import.meta.url), "utf8");
   for (const marker of ["itm-ability-editor", "itm-tree-editor", "data-tree-viewport", "data-action=\"add-step\""]) {
     assert.match(source, new RegExp(marker, "u"));
   }
-  assert.match(source, /Classes e raças: não disponíveis/u);
+  for (const marker of ["itm-class-editor", "itm-race-editor", "itm-event-table-editor", "Catálogo versionado"]) {
+    assert.match(source, new RegExp(marker, "u"));
+  }
+  assert.match(source, /somente demonstração/u);
 });
 
-test("wizard mínimo possui cinco etapas e confirmação explícita", async () => {
+test("wizard retomável possui nove etapas e confirmação explícita", async () => {
   const source = await readFile(new URL("../templates/wizard/creation.hbs", import.meta.url), "utf8");
-  for (const step of [1, 2, 3, 4, 5]) assert.match(source, new RegExp(`draft.step ${step}`, "u"));
+  for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.match(source, new RegExp(`draft.step ${step}`, "u"));
   assert.match(source, /data-action="wizard-finish"/u);
 });
 
