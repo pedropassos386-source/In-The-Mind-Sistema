@@ -19,7 +19,7 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   );
   assert.equal(
     manifest.download,
-    "https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.4.0-alpha.1/in-the-mind-v0.4.0-alpha.1.zip"
+    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.4.0-alpha.1/release/in-the-mind-v0.4.0-alpha.1.zip"
   );
 });
 
