@@ -1,7 +1,7 @@
-# Instalação e atualização da revisão 0.6
+# Instalação e atualização da versão 0.6
 
-Esta branch produz um pacote de revisão local. Ela não publica manifesto, tag ou GitHub Release e
-não deve ser instalada pelo manifesto da `main`, que continua representando a versão pública 0.5.
+A `main` distribui o manifesto e o ZIP reproduzível da versão `0.6.0-alpha.0`. A ausência de tag ou
+GitHub Release não impede a instalação, mas a versão continua Alfa e requer backup do mundo.
 
 ## Gerar e validar
 
@@ -33,6 +33,11 @@ schema anterior, o Actor/Item envolvido e os passos. Não edite manualmente o ba
 
 ## Manifesto
 
-O `system.json` desta branch omite `manifest` e `download` intencionalmente: apontar a versão 0.6
-para um ZIP ainda não publicado faria o Foundry baixar artefato divergente. Um manifesto instalável
-só deve ser criado numa tag/release imutável depois do gate real no Foundry.
+No Foundry, abra **Game Systems → Install System** e informe:
+
+```text
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```
+
+O manifesto baixa `release/in-the-mind-v0.6.0-alpha.0.zip` da mesma branch. Se o Foundry mantiver
+cache da 0.5, remova a instalação anterior do sistema, reinicie o aplicativo e instale novamente.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0-alpha.0 — branch de revisão, não publicado
+## 0.6.0-alpha.0 — 2026-12-08
 
 - restringe mutações sensíveis ao GM local porque o socket nativo não autentica o remetente;
 - protege campos críticos, elimina escrita redundante e separa inicialização de recálculo sem cura;
@@ -11,6 +11,7 @@
 - adiciona editores demonstrativos de classe/raça e wizard retomável de nove etapas;
 - corrige ITM-REG-028, adiciona tabela de acontecimentos e pipeline de ataque parametrizado;
 - adiciona inventário transacional puro e CI para testes, conteúdo, manifesto e ZIP reproduzível;
+- distribui manifesto e ZIP versionado pela `main`, sem declarar compatibilidade `verified`;
 - mantém `compatibility.verified` ausente e runtime Foundry real como `BLOCKED`.
 
 ## 0.5.0-alpha.0 — 2026-12-08

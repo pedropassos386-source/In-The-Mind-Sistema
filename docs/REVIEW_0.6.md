@@ -80,7 +80,7 @@ No errors detected in compressed data.
 ```
 
 SHA-256 reproduzido em duas gerações:
-`b34ef0a259b016372b0257e116c7578432457464ce9ddf322ecbd08c33a11f25`
+`dd311420442b782024dd4dd694590973025a902b73dac73ee76eba93dde75f63`
 
 ## Compatibilidade
 
@@ -94,7 +94,7 @@ testes de contrato passam, mas isso não equivale a compatibilidade verificada.
 2. Executar migração, checklist, GM+jogador, reload e inspeção de payload.
 3. Corrigir incompatibilidades observadas e repetir desde backup limpo.
 4. Obter decisões explícitas para regras pendentes e só então ampliar conteúdo/engine.
-5. Após revisão humana, preparar PR; tag, release, manifesto e merge continuam fora deste trabalho.
+5. A distribuição pela `main` usa manifesto e ZIP versionado; tag/release imutável permanece opcional.
 
 ## Texto sugerido para futura PR
 

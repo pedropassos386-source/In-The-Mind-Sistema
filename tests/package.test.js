@@ -14,8 +14,8 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   assert.equal(manifest.socket, undefined, "mutações sensíveis não usam canal compartilhado sem identidade confiável");
   assert.equal(manifest.relationships, undefined);
   assert.equal(manifest.version, "0.6.0-alpha.0");
-  assert.equal(manifest.manifest, undefined, "branch de revisão não altera o canal público da main");
-  assert.equal(manifest.download, undefined, "ZIP local não é anunciado antes da revisão humana");
+  assert.equal(manifest.manifest, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json");
+  assert.equal(manifest.download, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/release/in-the-mind-v0.6.0-alpha.0.zip");
 });
 
 test("modelos não contêm classes ou raças definitivas", async () => {

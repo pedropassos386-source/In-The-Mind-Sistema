@@ -26,4 +26,4 @@
 2. Registrar versão exata, console, screenshots e PASS/FAIL/BLOCKED em `docs/TEST_REPORT.md`.
 3. Corrigir somente incompatibilidades observadas e repetir migração/reload desde o backup.
 4. Homologar conteúdo ou preencher fórmulas apenas após decisão explícita de regras.
-5. Depois dos gates, criar tag/release imutável e então adicionar URLs de manifesto/download.
+5. Depois dos gates, considerar tag/release imutável; o canal da `main` já distribui manifesto e ZIP.
