@@ -11,7 +11,7 @@ import { hasProtectedActorMutation } from "./authority.js";
 
 export function registerFoundryHooks() {
   globalThis.Hooks.once("init", () => {
-    console.info("In The Mind | Inicializando sistema 0.6.0-alpha.0 para Foundry 14.368");
+    console.info("In The Mind | Inicializando sistema 0.6.1-alpha.0 para Foundry 14.368");
     globalThis.CONFIG.Actor.documentClass = ITMActor;
     const actors = globalThis.foundry.documents.collections.Actors;
     const coreActorSheet = globalThis.foundry.appv1.sheets.ActorSheet;

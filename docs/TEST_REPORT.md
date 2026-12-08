@@ -20,5 +20,5 @@ Novos casos 0.6: recálculo sem cura, PT legado com backup, nível 1/5/10/15/20,
 
 Limite explícito: testes Node e stubs de bootstrap não equivalem a uma execução real no Foundry.
 
-Artefato: `release/in-the-mind-v0.6.0-alpha.0.zip`
-SHA-256 reproduzido em duas gerações: `dd311420442b782024dd4dd694590973025a902b73dac73ee76eba93dde75f63`
+Artefato: `release/in-the-mind-v0.6.1-alpha.0.zip`
+SHA-256 reproduzido em duas gerações: `1a5f918ed0bcbd117907ef31aad603975759ff7fa911cb5b4473ad9304bce98f`

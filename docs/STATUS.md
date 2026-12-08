@@ -1,6 +1,6 @@
 # STATUS — lacunas e checkpoint
 
-Atualizado em 08/12/2026. Integração destinada à `main`. Pacote: `0.6.0-alpha.0`.
+Atualizado em 08/12/2026. Integração destinada à `main`. Pacote: `0.6.1-alpha.0`.
 
 ## Lacunas de regra que permanecem visíveis
 

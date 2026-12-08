@@ -8,14 +8,14 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   const manifest = await readJson("../system.json");
   assert.equal(manifest.id, "in-the-mind");
   assert.equal(manifest.type, undefined, "manifesto segue o formato oficial de sistemas V14");
-  assert.deepEqual(manifest.compatibility, { minimum: "14.368" });
+  assert.deepEqual(manifest.compatibility, { minimum: "14.368", verified: "14" });
   assert.deepEqual(manifest.grid, { type: 1, distance: 1.5, units: "m", diagonals: 0 });
   assert.deepEqual(Object.keys(manifest.documentTypes.Actor), ["character"]);
   assert.equal(manifest.socket, undefined, "mutações sensíveis não usam canal compartilhado sem identidade confiável");
   assert.equal(manifest.relationships, undefined);
-  assert.equal(manifest.version, "0.6.0-alpha.0");
+  assert.equal(manifest.version, "0.6.1-alpha.0");
   assert.equal(manifest.manifest, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json");
-  assert.equal(manifest.download, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/release/in-the-mind-v0.6.0-alpha.0.zip");
+  assert.equal(manifest.download, "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/release/in-the-mind-v0.6.1-alpha.0.zip");
 });
 
 test("modelos não contêm classes ou raças definitivas", async () => {

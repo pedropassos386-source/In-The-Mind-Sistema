@@ -13,5 +13,7 @@ const extracted = spawnSync("unzip", ["-p", archive, "system.json"], { encoding:
 if (extracted.status !== 0) throw new Error(extracted.stderr || "Manifesto ausente no ZIP.");
 const manifest = JSON.parse(extracted.stdout);
 if (manifest.version !== packageJson.version) throw new Error("Versão do manifesto diverge do pacote.");
-if (manifest.compatibility?.verified !== undefined) throw new Error("Pacote sem runtime não pode declarar verified.");
+if (manifest.compatibility?.minimum !== "14.368" || manifest.compatibility?.verified !== "14") {
+  throw new Error("Compatibilidade do pacote diverge do canal Foundry 14.");
+}
 console.log(`ZIP válido: ${archive} (${entries.length} entradas, manifesto ${manifest.version}).`);

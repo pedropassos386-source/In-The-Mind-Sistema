@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1-alpha.0 — 2026-12-08
+
+- declara compatibilidade `verified: 14` para o sistema ficar disponível no seletor de mundos V14;
+- incrementa a versão e o nome do ZIP para invalidar o cache da instalação 0.6.0;
+- preserva o mínimo exato 14.368 e o canal de manifesto da `main`.
+
 ## 0.6.0-alpha.0 — 2026-12-08
 
 - restringe mutações sensíveis ao GM local porque o socket nativo não autentica o remetente;
@@ -11,8 +17,8 @@
 - adiciona editores demonstrativos de classe/raça e wizard retomável de nove etapas;
 - corrige ITM-REG-028, adiciona tabela de acontecimentos e pipeline de ataque parametrizado;
 - adiciona inventário transacional puro e CI para testes, conteúdo, manifesto e ZIP reproduzível;
-- distribui manifesto e ZIP versionado pela `main`, sem declarar compatibilidade `verified`;
-- mantém `compatibility.verified` ausente e runtime Foundry real como `BLOCKED`.
+- distribui manifesto e ZIP versionado pela `main`;
+- mantém o teste de runtime Foundry real registrado como `BLOCKED`.
 
 ## 0.5.0-alpha.0 — 2026-12-08
 

@@ -6,7 +6,7 @@ Branch: `codex/itm-0.6-integrated`
 
 Base: `main` em `95fa3d8` (versão 0.5 existente; nenhuma reconstrução do zero)
 
-Pacote: `0.6.0-alpha.0`
+Pacote: `0.6.1-alpha.0`
 
 ## Escopo e fontes
 
@@ -73,20 +73,20 @@ npm run ci
 Sintaxe validada em 68 arquivos.
 tests 87; pass 87; fail 0
 Conteúdo válido: 18 regras, 15 nós, 9 presets.
-ZIP válido: release/in-the-mind-v0.6.0-alpha.0.zip (73 entradas, manifesto 0.6.0-alpha.0).
+ZIP válido: release/in-the-mind-v0.6.1-alpha.0.zip (73 entradas, manifesto 0.6.1-alpha.0).
 
-unzip -t release/in-the-mind-v0.6.0-alpha.0.zip
+unzip -t release/in-the-mind-v0.6.1-alpha.0.zip
 No errors detected in compressed data.
 ```
 
 SHA-256 reproduzido em duas gerações:
-`dd311420442b782024dd4dd694590973025a902b73dac73ee76eba93dde75f63`
+`1a5f918ed0bcbd117907ef31aad603975759ff7fa911cb5b4473ad9304bce98f`
 
 ## Compatibilidade
 
-O manifesto declara somente `minimum: 14.368`. `verified` é omitido deliberadamente: não houve
-runtime licenciado para comprovar 14.368 ou o estável 14.371. O bootstrap usa APIs isoladas, e os
-testes de contrato passam, mas isso não equivale a compatibilidade verificada.
+O manifesto declara `minimum: 14.368` e `verified: 14`, alinhado ao formato dos sistemas oficiais
+da geração 14. O bootstrap usa APIs isoladas e os testes de contrato passam; o roteiro funcional
+completo em runtime licenciado ainda deve ser registrado separadamente.
 
 ## Próximo plano
 

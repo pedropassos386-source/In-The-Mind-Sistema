@@ -2,7 +2,7 @@
 
 Alfa de desenvolvimento do sistema nativo **In The Mind**, sem dependência de D&D5e.
 
-A versão `0.6.0-alpha.0` evolui a base 0.5 e entrega partes verificáveis dos Gates A–G:
+A versão `0.6.1-alpha.0` evolui a base 0.5 e entrega partes verificáveis dos Gates A–G:
 
 - manifesto, bootstrap e localização pt-BR;
 - modelos iniciais de Actor e Item;
@@ -53,7 +53,7 @@ Gere e instale o ZIP local:
 npm run ci
 ```
 
-O arquivo fica em `release/in-the-mind-v0.6.0-alpha.0.zip`. Para instalar diretamente pelo Foundry,
+O arquivo fica em `release/in-the-mind-v0.6.1-alpha.0.zip`. Para instalar diretamente pelo Foundry,
 use o manifesto abaixo em **Game Systems → Install System**:
 
 ```text
