@@ -3,9 +3,11 @@
     "types": ["character"],
     "templates": {
       "base": {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "profile": "official",
         "creationComplete": false,
+        "derivedInitialized": false,
+        "legacyTrainingPointsBackup": 0,
         "creationDraft": {
           "step": 1,
           "profile": "official",

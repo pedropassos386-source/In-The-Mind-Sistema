@@ -4,15 +4,13 @@
     <div class="itm-identity">
       <input name="name" type="text" value="{{actor.name}}" placeholder="Nome do personagem">
       <div class="itm-level-row">
-        <label>Nível <input name="system.level" type="number" min="1" value="{{system.level}}"></label>
-        <label>PT disponíveis <input name="system.trainingPoints" type="number" min="0" value="{{system.trainingPoints}}"></label>
+        <span>Nível <strong>{{system.level}}</strong></span>
+        <span>PT disponíveis <strong>{{#each itm.wallets}}{{#if (eq id 'pt')}}{{available}}{{/if}}{{/each}}</strong></span>
         <span class="itm-profile">Perfil: {{itm.ruleProfile}}</span>
-        <button type="button" data-action="initialize-derived">
-          <i class="fas fa-calculator"></i> Inicializar derivados
-        </button>
+        {{#if itm.canManageRules}}<button type="button" data-action="set-level"><i class="fas fa-arrow-up"></i> Evoluir nível</button>{{/if}}
         {{#if itm.isGM}}<button type="button" data-action="open-studio"><i class="fas fa-diagram-project"></i> ITM Studio</button>{{/if}}
         {{#if itm.isGM}}{{#if itm.isAlpha}}<button type="button" data-action="grant-alpha"><i class="fas fa-coins"></i> Conceder Alfa</button>{{/if}}{{/if}}
-        {{#unless system.creationComplete}}<button type="button" data-action="open-creation"><i class="fas fa-user-plus"></i> Continuar criação</button>{{/unless}}
+        {{#unless system.creationComplete}}{{#if itm.canManageRules}}<button type="button" data-action="open-creation"><i class="fas fa-user-plus"></i> Iniciar/retomar criação</button>{{/if}}{{/unless}}
       </div>
     </div>
   </header>
@@ -36,13 +34,13 @@
       </section>
       <section class="itm-resources">
         <label>PV
-          <span><input name="system.resources.pv.value" type="number" value="{{system.resources.pv.value}}"> / <input name="system.resources.pv.max" type="number" min="1" value="{{system.resources.pv.max}}"></span>
+          <span><output>{{system.resources.pv.value}}</output> / <output>{{system.resources.pv.max}}</output></span>
         </label>
         <label>PEN
-          <span><input name="system.resources.pen.value" type="number" value="{{system.resources.pen.value}}"> / <output>{{system.resources.pen.max}}</output></span>
+          <span><output>{{system.resources.pen.value}}</output> / <output>{{system.resources.pen.max}}</output></span>
         </label>
         <label>PS
-          <span><input name="system.resources.ps.value" type="number" min="0" value="{{system.resources.ps.value}}"> / <output>{{system.resources.ps.max}}</output></span>
+          <span><output>{{system.resources.ps.value}}</output> / <output>{{system.resources.ps.max}}</output></span>
         </label>
         <label class="is-disabled">PAI (playtest desligado)
           <span><output>{{system.resources.pai.value}}</output> / <output>{{system.resources.pai.max}}</output></span>
@@ -51,7 +49,7 @@
           <span><output>{{system.resources.phi.value}}</output> / <output>{{system.resources.phi.max}}</output></span>
         </label>
         <label>Exaustão
-          <input name="system.resources.exhaustion.value" type="number" min="0" value="{{system.resources.exhaustion.value}}">
+          <output>{{system.resources.exhaustion.value}}</output>
         </label>
       </section>
 
@@ -66,7 +64,7 @@
           <article class="itm-attribute">
             <h3>{{label}}</h3>
             <span>{{name}}</span>
-            <input name="system.attributes.{{id}}.value" type="number" value="{{value}}">
+            <output>{{value}}</output>
             <output title="Proficiência do Atributo">PA {{paLabel}}</output>
             {{#if hasProficiency}}
               <button type="button" data-action="resist" data-attribute-id="{{id}}">Resistir</button>

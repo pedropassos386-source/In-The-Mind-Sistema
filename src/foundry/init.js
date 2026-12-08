@@ -4,7 +4,8 @@ import { ITMActorSheet } from "./sheet.js";
 import { ITMStudioApp } from "../studio/app.js";
 import { migrateWorldActors } from "../migrations/actor-v2.js";
 import { migrateWorldActorsV3 } from "../migrations/actor-v3.js";
-import { hasDirectTrainingMutation, registerAuthoritySocket } from "./authority.js";
+import { migrateWorldActorsV4 } from "../migrations/actor-v4.js";
+import { hasProtectedActorMutation, registerAuthoritySocket } from "./authority.js";
 
 export function registerFoundryHooks() {
   globalThis.Hooks.once("init", () => {
@@ -52,20 +53,25 @@ export function registerFoundryHooks() {
   });
 
   globalThis.Hooks.on("preCreateActor", (actor) => initializeCharacterSource(actor));
-  globalThis.Hooks.on("preUpdateActor", (_actor, changes, options) => {
-    if (options?.itmAuthority || !hasDirectTrainingMutation(changes)) return true;
-    globalThis.ui.notifications.warn("BT só pode ser alterado pelo treinamento transacional.");
+  globalThis.Hooks.on("preUpdateActor", (_actor, changes, options, userId) => {
+    if (!hasProtectedActorMutation(changes)) return true;
+    const requester = globalThis.game.users.get(userId);
+    if (options?.itmAuthority && requester?.isGM) return true;
+    if (userId === globalThis.game.user.id) {
+      globalThis.ui.notifications.warn("Campos de regras só podem mudar por uma transação autorizada do Mestre.");
+    }
     return false;
   });
   globalThis.Hooks.once("ready", async () => {
     registerAuthoritySocket();
     if (!globalThis.game.user.isGM) return;
     const current = Number(globalThis.game.settings.get(SYSTEM_ID, "schemaVersion") ?? 1);
-    if (current >= 3) return;
+    if (current >= 4) return;
     let migrated = 0;
     if (current < 2) migrated += (await migrateWorldActors()).migrated;
-    migrated += (await migrateWorldActorsV3()).migrated;
-    await globalThis.game.settings.set(SYSTEM_ID, "schemaVersion", 3);
-    if (migrated > 0) globalThis.ui.notifications.info(`In The Mind: ${migrated} migração(ões) de Actor aplicadas até o schema 3.`);
+    if (current < 3) migrated += (await migrateWorldActorsV3()).migrated;
+    migrated += (await migrateWorldActorsV4()).migrated;
+    await globalThis.game.settings.set(SYSTEM_ID, "schemaVersion", 4);
+    if (migrated > 0) globalThis.ui.notifications.info(`In The Mind: ${migrated} migração(ões) de Actor aplicadas até o schema 4.`);
   });
 }

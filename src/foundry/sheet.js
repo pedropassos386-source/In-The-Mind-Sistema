@@ -1,11 +1,8 @@
 import { ATTRIBUTES, SKILLS, TRAINING_RANKS } from "../domain/catalog.js";
 import {
   calculateAttributeProficiency,
-  calculateInitialSanity,
-  calculateMaxSanityPoints,
   calculatePassive
 } from "../domain/attributes.js";
-import { calculateMaxEnergy } from "../domain/energy.js";
 import { buildTest } from "../domain/rolls.js";
 import { sendTransparentRoll } from "./chat.js";
 import { ITMStudioApp } from "../studio/app.js";
@@ -109,7 +106,8 @@ export class ITMActorSheet extends ActorSheetBase {
       survivalTree: { ...survivalTree, nodes: visibleNodes },
       ruleProfile,
       isAlpha: ruleProfile === "alpha",
-      isGM: globalThis.game.user.isGM
+      isGM: globalThis.game.user.isGM,
+      canManageRules: globalThis.game.user.isGM
     };
     return context;
   }
@@ -117,7 +115,7 @@ export class ITMActorSheet extends ActorSheetBase {
   activateListeners(html) {
     super.activateListeners(html);
     if (!this.isEditable) return;
-    html.find("[data-action='initialize-derived']").on("click", (event) => this.#initializeDerived(event));
+    html.find("[data-action='set-level']").on("click", (event) => this.#setLevel(event));
     html.find("[data-action='roll-skill']").on("click", (event) => this.#rollSkill(event));
     html.find("[data-action='resist']").on("click", (event) => this.#rollResistance(event));
     html.find("[data-action='open-studio']").on("click", () => new ITMStudioApp().render(true));
@@ -129,25 +127,21 @@ export class ITMActorSheet extends ActorSheetBase {
     html.find("[data-action='open-creation']").on("click", () => new ITMCreationWizard(this.actor).render(true));
   }
 
-  async #initializeDerived(event) {
+  async #setLevel(event) {
     event.preventDefault();
-    const { attributes, resources, level, energyBonus, skills } = this.actor.system;
-    const sanity = calculateInitialSanity(attributes.int.value, attributes.sab.value);
-    const maxSanityPoints = calculateMaxSanityPoints(sanity);
-    const maxEnergy = calculateMaxEnergy({
-      constitution: attributes.con.value,
-      level,
-      vigorTraining: skills.vigor?.effectiveBt ?? 0,
-      bonus: energyBonus
+    if (!globalThis.game.user.isGM) return;
+    const raw = globalThis.window.prompt("Novo nível (a redução exige ferramenta de reversão futura):", String(this.actor.system.level));
+    if (raw === null) return;
+    const targetLevel = Number(raw);
+    if (!Number.isInteger(targetLevel) || targetLevel < 1) return globalThis.ui.notifications.warn("Nível inválido.");
+    const result = await requestAuthoritativeCommand({
+      type: "level.set",
+      actorId: this.actor.id,
+      targetLevel,
+      expectedVersion: this.actor.system.progression.version
     });
-    await this.actor.update({
-      "system.attributes.san.value": sanity,
-      "system.resources.ps.value": maxSanityPoints,
-      "system.resources.ps.max": maxSanityPoints,
-      "system.resources.pen.value": maxEnergy,
-      "system.resources.pen.max": maxEnergy,
-      "system.resources.pv.value": Math.min(resources.pv.value, resources.pv.max)
-    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Evolução recusada: ${result.reason}.`);
+    globalThis.ui.notifications.info(`Nível ${result.previousLevel} → ${result.nextLevel}; concessões registradas no histórico.`);
   }
 
   async #rollSkill(event) {
@@ -172,11 +166,13 @@ export class ITMActorSheet extends ActorSheetBase {
     if (attributeId === "hon") return;
     const rawPir = globalThis.window.prompt("PIR (0 a 5), atribuído antes da rolagem:", "0");
     if (rawPir === null) return;
-    const pir = Math.max(0, Math.min(5, Number(rawPir) || 0));
+    const pir = Number(rawPir);
+    if (!Number.isInteger(pir) || pir < 0 || pir > 5) {
+      return globalThis.ui.notifications.warn("PIR deve ser um inteiro entre 0 e 5, atribuído pelo Mestre antes da rolagem.");
+    }
     const value = this.actor.system.attributes[attributeId].value;
     const test = buildTest({
       proficiency: calculateAttributeProficiency(attributeId, value),
-      trainingBonus: 5,
       pir,
       kind: "resist"
     });
@@ -198,7 +194,6 @@ export class ITMActorSheet extends ActorSheetBase {
       expectedVersion: this.actor.system.progression.version
     });
     if (!result.ok) return globalThis.ui.notifications.warn(`Compra recusada: ${result.reason}.`);
-    await this.actor.update({ "system.progression": result.progression });
     globalThis.ui.notifications.info(`${node.title} adquirido por ${node.cost} ${tree.wallet.toUpperCase()}.`);
   }
 

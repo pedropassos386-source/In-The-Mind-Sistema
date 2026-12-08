@@ -8,6 +8,12 @@ function system() {
     creationComplete: false,
     identity: {},
     attributes: Object.fromEntries(["for", "des", "con", "int", "sab", "car", "san", "hon"].map((id) => [id, { value: id === "hon" ? 0 : 10 }])),
+    resources: {
+      pv: { value: 1, max: 1 }, pen: { value: 10, max: 10 }, ps: { value: 50, max: 50 }
+    },
+    skills: { vigor: { bt: 0 } },
+    level: 1,
+    energyBonus: 0,
     progression: {
       version: 0,
       wallets: Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((id) => [id, { received: 0, spent: 0 }])),
@@ -32,6 +38,7 @@ test("wizard Alfa valida orçamento e gera concessões uma única vez", () => {
   assert.equal(result.ok, true);
   assert.equal(result.update["system.progression"].wallets.pt.received, 4);
   assert.equal(result.update["system.creationComplete"], true);
+  assert.equal(result.update["system.derivedInitialized"], true);
   assert.equal(finalizeCreation({ actorId: "a", system: { ...system(), creationComplete: true }, draft, expectedVersion: 0 }).reason, "already-complete");
 });
 

@@ -3,8 +3,6 @@ import { validateStudioDefinition } from "../domain/studio.js";
 import { executeActorCommand } from "../engine/authority.js";
 
 const CHANNEL = `system.${SYSTEM_ID}`;
-const PLAYER_COMMANDS = new Set(["skill.promote", "node.acquire"]);
-const pending = new Map();
 const actorQueues = new Map();
 
 function primaryActiveGM() {
@@ -31,10 +29,17 @@ async function executeAsGM(command) {
       userId: globalThis.game.user.id,
       worldTime: globalThis.game.time.worldTime
     },
+    worldProfile: globalThis.game.settings.get(SYSTEM_ID, "ruleProfile"),
     tree,
     idFactory: () => globalThis.foundry.utils.randomID()
   });
-  if (result.ok) await actor.update(result.update, { itmAuthority: true });
+  if (result.ok) {
+    try {
+      await actor.update(result.update, { itmAuthority: true });
+    } catch (_error) {
+      return { ok: false, reason: "write-failed" };
+    }
+  }
   return result;
 }
 
@@ -53,6 +58,27 @@ export function hasDirectTrainingMutation(changes) {
   return Object.keys(changes ?? {}).some((path) => /^system\.skills\.[^.]+\.bt$/u.test(path));
 }
 
+const PROTECTED_PATHS = Object.freeze([
+  "system.level", "system.profile", "system.trainingPoints", "system.attributes",
+  "system.resources", "system.progression", "system.skills", "system.energyBonus",
+  "system.creationComplete", "system.creationDraft", "system.derivedInitialized"
+]);
+
+function changedPaths(value, prefix = "") {
+  const paths = [];
+  for (const [key, child] of Object.entries(value ?? {})) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    paths.push(path);
+    if (child && typeof child === "object" && !Array.isArray(child)) paths.push(...changedPaths(child, path));
+  }
+  return paths;
+}
+
+export function hasProtectedActorMutation(changes) {
+  return changedPaths(changes).some((path) => PROTECTED_PATHS.some((protectedPath) =>
+    path === protectedPath || path.startsWith(`${protectedPath}.`)));
+}
+
 export async function requestAuthoritativeCommand(command) {
   const request = {
     ...command,
@@ -60,43 +86,12 @@ export async function requestAuthoritativeCommand(command) {
     transactionId: command.transactionId ?? globalThis.foundry.utils.randomID(),
     requesterId: globalThis.game.user.id
   };
-  if (globalThis.game.user.isGM) return enqueueAsGM(request);
-  if (!PLAYER_COMMANDS.has(request.type)) return { ok: false, reason: "gm-local-command-required" };
-  if (!primaryActiveGM()) return { ok: false, reason: "gm-offline" };
-  return new Promise((resolve) => {
-    const timer = globalThis.setTimeout(() => {
-      pending.delete(request.requestId);
-      resolve({ ok: false, reason: "authority-timeout" });
-    }, 10000);
-    pending.set(request.requestId, (result) => {
-      globalThis.clearTimeout(timer);
-      resolve(result);
-    });
-    globalThis.game.socket.emit(CHANNEL, { kind: "request", request });
-  });
+  if (!globalThis.game.user.isGM) return { ok: false, reason: primaryActiveGM() ? "gm-local-approval-required" : "gm-offline" };
+  return enqueueAsGM(request);
 }
 
 export function registerAuthoritySocket() {
-  globalThis.game.socket.on(CHANNEL, async (message) => {
-    if (message?.kind === "response" && message.recipientId === globalThis.game.user.id) {
-      const resolve = pending.get(message.requestId);
-      if (resolve) {
-        pending.delete(message.requestId);
-        resolve(message.result);
-      }
-      return;
-    }
-    if (message?.kind !== "request" || !globalThis.game.user.isGM) return;
-    if (primaryActiveGM()?.id !== globalThis.game.user.id) return;
-    if (!PLAYER_COMMANDS.has(message.request?.type)) return;
-    const result = await enqueueAsGM(message.request);
-    globalThis.game.socket.emit(CHANNEL, {
-      kind: "response",
-      requestId: message.request.requestId,
-      recipientId: message.request.requesterId,
-      result
-    });
-  });
+  globalThis.game.socket.on(CHANNEL, () => undefined);
 }
 
 export async function publishDefinitionAsGM(definition) {

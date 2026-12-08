@@ -1,6 +1,7 @@
 import { ATTRIBUTES } from "../domain/catalog.js";
-import { finalizeCreation, validateCreationDraft } from "../domain/creation.js";
+import { validateCreationDraft } from "../domain/creation.js";
 import { alphaWalletsAtLevel } from "../domain/progression.js";
+import { requestAuthoritativeCommand } from "./authority.js";
 
 const FormApplicationBase = globalThis.foundry?.appv1?.api?.FormApplication ?? globalThis.FormApplication;
 
@@ -74,6 +75,7 @@ export class ITMCreationWizard extends FormApplicationBase {
 
   async #navigate(event, direction) {
     event.preventDefault();
+    if (!globalThis.game.user.isGM) return globalThis.ui.notifications.warn("O Mestre precisa salvar a criação.");
     const current = Number(this.element.find("[name='step']").val() ?? 1);
     const next = Math.max(1, Math.min(5, current + direction));
     await this.actor.update({ "system.creationDraft": this.#collect(next) }, { itmAuthority: true });
@@ -83,23 +85,14 @@ export class ITMCreationWizard extends FormApplicationBase {
   async #finish(event) {
     event.preventDefault();
     const draft = this.#collect(5);
-    if (draft.profile === "alpha" && !globalThis.game.user.isGM) {
-      return globalThis.ui.notifications.warn("A confirmação do perfil Alfa exige o Mestre.");
-    }
-    const transactionId = globalThis.foundry.utils.randomID();
-    const result = finalizeCreation({
+    if (!globalThis.game.user.isGM) return globalThis.ui.notifications.warn("A finalização exige o Mestre.");
+    const result = await requestAuthoritativeCommand({
+      type: "creation.finalize",
       actorId: this.actor.id,
-      system: this.actor.system,
       draft,
       expectedVersion: this.actor.system.progression.version,
-      transactionId,
-      entryIds: Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((id) => [id, globalThis.foundry.utils.randomID()])),
-      createdBy: globalThis.game.user.id,
-      worldTime: globalThis.game.time.worldTime,
-      realTimestamp: Date.now()
     });
     if (!result.ok) return globalThis.ui.notifications.error(`Criação não concluída: ${result.reason}. ${(result.errors ?? []).join(" ")}`);
-    await this.actor.update(result.update, { itmAuthority: true });
     globalThis.ui.notifications.info("Criação concluída sem concessões duplicadas.");
     this.close();
   }

@@ -1,4 +1,5 @@
 import { grantAlphaWallets, validateAlphaAttributes } from "./progression.js";
+import { initializeDerivedState } from "./derived.js";
 
 const ATTRIBUTE_IDS = ["for", "des", "con", "int", "sab", "car"];
 
@@ -20,10 +21,13 @@ export function validateCreationDraft(draft) {
   return { valid: errors.length === 0, errors, alpha };
 }
 
-export function finalizeCreation({ actorId, system, draft, expectedVersion, transactionId, entryIds, createdBy, worldTime, realTimestamp }) {
+export function finalizeCreation({ actorId, system, draft, worldProfile = draft?.profile, expectedVersion, transactionId, entryIds, createdBy, worldTime, realTimestamp }) {
   if (system.creationComplete) return { ok: false, reason: "already-complete" };
   const validation = validateCreationDraft(draft);
   if (!validation.valid) return { ok: false, reason: "invalid-draft", errors: validation.errors };
+  if (!['official', 'alpha'].includes(worldProfile) || draft.profile !== worldProfile) {
+    return { ok: false, reason: "world-profile-mismatch" };
+  }
   let progression = system.progression;
   if (draft.profile === "alpha") {
     const grant = grantAlphaWallets({
@@ -36,6 +40,11 @@ export function finalizeCreation({ actorId, system, draft, expectedVersion, tran
     return { ok: false, reason: "stale-state", progression };
   }
   const attributeUpdates = Object.fromEntries(ATTRIBUTE_IDS.map((id) => [`system.attributes.${id}.value`, Number(draft.attributes[id])]));
+  const initializedSystem = structuredClone(system);
+  initializedSystem.level = Number(draft.level);
+  for (const id of ATTRIBUTE_IDS) initializedSystem.attributes[id].value = Number(draft.attributes[id]);
+  const derived = initializeDerivedState(initializedSystem);
+  if (!derived.ok) return derived;
   return {
     ok: true,
     update: {
@@ -50,6 +59,7 @@ export function finalizeCreation({ actorId, system, draft, expectedVersion, tran
         objectives: String(draft.identity.objectives ?? "")
       },
       ...attributeUpdates,
+      ...derived.update,
       "system.progression": progression,
       "system.creationDraft": { ...structuredClone(draft), step: 5 },
       "system.creationComplete": true
