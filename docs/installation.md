@@ -1,27 +1,20 @@
-# Instalação e validação local
+# Instalação e validação local da Alfa
 
 ## Build
 
 ```bash
 npm run check
+npm run package
 ```
 
-O pacote instalável é gerado em `dist/in-the-mind/`. Para um Foundry VTT 14.368 local e licenciado,
-copie ou vincule essa pasta para `Data/systems/in-the-mind`, reinicie o Foundry e habilite o
-sistema ao criar um mundo de teste.
+O build é gerado em `dist/in-the-mind/` e o ZIP em `release/in-the-mind-v0.4.0-alpha.1.zip`.
+Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
+selecione o sistema ao criar um mundo de teste.
 
-## Instalação por manifesto
+## Manifesto
 
-No Foundry, use **Game Systems → Install System** e informe:
-
-```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json
-```
-
-O manifesto referencia o arquivo `release/in-the-mind-v0.3.0.zip` preservado pela tag `v0.3.0`.
-
-Se a versão 0.2.0 estiver instalada, remova-a na tela **Game Systems**, reinicie o Setup e instale
-novamente com a URL acima. A 0.2.0 era destinada ao Foundry 13 e não fica disponível no V14.
+A Alfa não possui URL publicada. O `system.json` omite `manifest` e `download` até uma release ser
+explicitamente autorizada. A URL antiga instala 0.3.0 e não serve para validar esta entrega.
 
 ## Roteiro manual obrigatório no Foundry
 
@@ -34,9 +27,10 @@ novamente com a URL acima. A 0.2.0 era destinada ao Foundry 13 e não fica dispo
 7. Definir CON 14, nível 3 e BT Vigor 2; confirmar PEN máximo 23.
 8. Rolar uma perícia e Resistir; conferir fórmula e decomposição no chat, sem BT em Resistir.
 9. Confirmar que técnica bloqueada está indisponível e perícia comum bloqueada rola apenas PA.
-10. Abrir **Configurações → ITM Studio — Sandbox** como GM; confirmar conteúdo fictício
-    desativado, grafo AND com duas dependências e botão de publicação indisponível.
-11. Salvar, fechar e reabrir a ficha; confirmar ausência de erro no console.
+10. Abrir **Configurações → ITM Studio** como GM; validar e simular o fixture declarativo.
+11. Publicar por clique explícito e confirmar a criação de um Item `contentDefinition` versionado.
+12. Salvar, fechar e reabrir a ficha; confirmar ausência de erro e concessões duplicadas.
+13. Repetir como jogador; Studio, publicação, edição alheia e nó secreto devem ficar indisponíveis.
 
-O manifesto declara o build 14.368 como alvo de compatibilidade; o roteiro acima continua sendo o
-gate funcional antes de considerar a ficha validada integralmente.
+O manifesto declara 14.368 como versão mínima, sem alegar `verified`; o roteiro acima continua sendo o
+gate funcional antes de considerar a Alfa validada integralmente. Testes Node não substituem o runtime.

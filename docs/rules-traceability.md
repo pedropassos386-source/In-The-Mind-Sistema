@@ -1,4 +1,4 @@
-# Matriz de rastreabilidade — etapas 01 e 02
+# Matriz de rastreabilidade — Alfa G0–G4
 
 | Regra / requisito | Estado | Implementação | Teste |
 |---|---|---|---|
@@ -19,7 +19,15 @@
 | PAI/PHI e taxas | Proposta | campos visíveis desativados | catálogo desativado |
 | Cinco áreas | Aprovado | template da ficha | presença estática |
 | ITM Studio e grafo AND/OR | Estrutura técnica | `src/domain/studio.js`, sandbox | validação, ciclo e segurança |
-| Classes/raças definitivas | Fora do escopo | placeholders apenas | ausência de tipos definitivos |
+| Carteiras Alfa e atributos 27 pontos | Design delegado/playtest | `progression.js` | snapshots e orçamento |
+| Ledger, grant e estorno | Design delegado | `progression.js` | idempotência, saldo e custo histórico |
+| Pré-requisitos AND/OR/n-of/exclusão | Design delegado | `prerequisites.js` | combinações e conflitos |
+| Fórmulas e execução declarativa | Arquitetura | `engine/formula.js`, `ability.js` | allowlist, preview e rollback |
+| Horror e limiares SAN | Aprovado conforme fonte 0.2 | `sanity.js` | graus, perdas, faixas e zero |
+| Descansos 1h/8h/42h | Aprovado com pendências marcadas | `rest.js` | PV, exaustão, PEN e PS=0 |
+| Integridade D≤I≤O | Design delegado sobre regra recuperada | `equipment.js` | desgaste, reparo e restauração |
+| Dado de Acontecimentos | Aprovado/parametrizado | `events.js` | extremo selecionado e deduplicação |
+| Classes/raças definitivas | Não homologadas | estados vazios e contratos do Studio | nenhuma definição canônica |
 
 Os arquivos-fonte anexados pelo usuário são a referência normativa. O catálogo JSON registra
 status e fonte, mas não substitui o livro nem promove exemplos a regras.
