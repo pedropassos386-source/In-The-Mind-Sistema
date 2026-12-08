@@ -24,3 +24,9 @@ test("compra falha sem requisito ou saldo e não altera progressão", () => {
   assert.equal(acquireNode({ node: nodes[1], nodes, progression: { ...progression, acquiredNodes: [] }, level: 1, transaction: { entryId: "e", transactionId: "t" } }).reason, "requirements");
   assert.equal(acquireNode({ node: { ...nodes[1], cost: 4 }, nodes, progression, level: 1, transaction: { entryId: "e", transactionId: "t" } }).reason, "insufficient-funds");
 });
+
+test("compra de nó rejeita estado obsoleto e transação duplicada", () => {
+  const bought = acquireNode({ node: nodes[1], nodes, progression: { ...progression, version: 0 }, level: 1, expectedVersion: 0, transaction: { entryId: "e1", transactionId: "t1" } });
+  assert.equal(acquireNode({ node: nodes[1], nodes, progression: bought.progression, level: 1, expectedVersion: 0, transaction: { entryId: "e2", transactionId: "t2" } }).reason, "stale-state");
+  assert.equal(acquireNode({ node: nodes[1], nodes, progression: bought.progression, level: 1, expectedVersion: 1, transaction: { entryId: "e3", transactionId: "t1" } }).reason, "duplicate");
+});

@@ -1,0 +1,51 @@
+<form class="itm-creation-wizard">
+  <header><h1>Criação de personagem</h1><p>Etapa {{draft.step}} de 5. O rascunho é salvo ao avançar ou voltar.</p></header>
+  <input type="hidden" name="step" value="{{draft.step}}">
+
+  {{#if (eq draft.step 1)}}
+    <section><h2>Perfil da mesa</h2>
+      <label><input type="radio" name="profile" value="official" {{#if (eq draft.profile 'official')}}checked{{/if}}> Oficial 0.2 — lacunas permanecem indisponíveis</label>
+      <label><input type="radio" name="profile" value="alpha" {{#if (eq draft.profile 'alpha')}}checked{{/if}}> Alfa experimental — valores delegados, não cânone</label>
+      <p class="itm-rule-note">O perfil Alfa é material de playtest. Ele não homologa classes, raças ou regras pendentes.</p>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 2)}}
+    <section><h2>Identidade e nível</h2>
+      <label>Nome <input name="identity.name" value="{{draft.identity.name}}" required></label>
+      <label>Pronomes <input name="identity.pronouns" value="{{draft.identity.pronouns}}"></label>
+      <label>Origem <input name="identity.origin" value="{{draft.identity.origin}}"></label>
+      <label>Nível inicial <input name="level" type="number" min="1" value="{{draft.level}}"></label>
+      <label>História <textarea name="identity.history">{{draft.identity.history}}</textarea></label>
+      <label>Objetivos <textarea name="identity.objectives">{{draft.identity.objectives}}</textarea></label>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 3)}}
+    <section><h2>Atributos</h2>
+      <p>{{#if isAlpha}}Alfa: valores 8–15, orçamento 27.{{else}}Oficial: informe somente valores autorizados pelo Mestre; nenhuma regra de compra pendente será aplicada.{{/if}}</p>
+      <div class="itm-wizard-attributes">{{#each attributes}}<label>{{label}} — {{name}} <input name="attributes.{{id}}" type="number" value="{{value}}"></label>{{/each}}</div>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 4)}}
+    <section><h2>Cinco carteiras</h2>
+      {{#if isAlpha}}<p>Concessão prevista para o nível {{draft.level}}:</p>{{else}}<p>No perfil Oficial, a classe homologada deverá definir concessões. Nenhum ponto será inventado.</p>{{/if}}
+      <div class="itm-wallets">{{#each wallets}}<article><strong>{{id}}</strong><span>{{#if ../isAlpha}}{{received}}{{else}}—{{/if}}</span></article>{{/each}}</div>
+    </section>
+  {{/if}}
+
+  {{#if (eq draft.step 5)}}
+    <section><h2>Revisão final</h2>
+      <dl><dt>Perfil</dt><dd>{{draft.profile}}</dd><dt>Nome</dt><dd>{{draft.identity.name}}</dd><dt>Nível</dt><dd>{{draft.level}}</dd></dl>
+      {{#unless validation.valid}}<div class="itm-validation-errors">{{#each validation.errors}}<p>{{this}}</p>{{/each}}</div>{{/unless}}
+      {{#if isAlpha}}{{#unless isGM}}<p class="itm-error">Um GM precisa confirmar o perfil Alfa e suas concessões.</p>{{/unless}}{{/if}}
+    </section>
+  {{/if}}
+
+  <footer class="itm-actions">
+    {{#unless (eq draft.step 1)}}<button type="button" data-action="wizard-back">Voltar</button>{{/unless}}
+    {{#unless (eq draft.step 5)}}<button type="button" data-action="wizard-next">Salvar e avançar</button>{{/unless}}
+    {{#if (eq draft.step 5)}}<button type="button" data-action="wizard-finish" {{#unless validation.valid}}disabled{{/unless}}>Confirmar criação</button>{{/if}}
+  </footer>
+</form>

@@ -47,7 +47,8 @@ export function validateStudioDefinition(definition) {
 
 export function validateGraph(graph) {
   const errors = [];
-  const nodeIds = new Set((graph?.nodes ?? []).map(({ id }) => id));
+  const logicalNodes = (graph?.nodes ?? []).filter(({ placeholder }) => !placeholder);
+  const nodeIds = new Set(logicalNodes.map(({ id }) => id));
   const adjacency = new Map([...nodeIds].map((id) => [id, []]));
 
   for (const edge of graph?.edges ?? []) {
@@ -84,8 +85,12 @@ export function validateGraph(graph) {
       if (!nodeIds.has(requirement)) errors.push(`Requisito ausente: ${requirement}`);
     }
   }
-  const ids = (graph?.nodes ?? []).map(({ id }) => id);
+  const ids = logicalNodes.map(({ id }) => id);
   if (ids.some((id) => !id)) errors.push("Todo nó exige id estável.");
   if (new Set(ids).size !== ids.length) errors.push("IDs de nós devem ser únicos.");
+  const placeholderIds = (graph?.nodes ?? []).filter(({ placeholder }) => placeholder).map(({ placeholderId }) => placeholderId);
+  if (placeholderIds.some((id) => !id) || new Set(placeholderIds).size !== placeholderIds.length) {
+    errors.push("Placeholders exigem placeholderId único.");
+  }
   return { valid: errors.length === 0, errors };
 }

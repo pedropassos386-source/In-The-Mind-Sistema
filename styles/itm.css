@@ -147,7 +147,7 @@
   align-items: center;
   display: grid;
   gap: 0.4rem;
-  grid-template-columns: 2fr 0.5fr 0.8fr 1.5fr 0.5fr 0.6fr 0.7fr;
+  grid-template-columns: 2fr 0.5fr 0.8fr 1.5fr 0.5fr 0.6fr minmax(190px, 1.8fr);
   min-height: 2.1rem;
   padding: 0.15rem 0.3rem;
 }
@@ -316,6 +316,80 @@
   resize: vertical;
   width: 100%;
 }
+
+.itm-visual-form {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.itm-visual-form label { display: grid; gap: 0.2rem; }
+.itm-visual-form .itm-full-row { grid-column: 1 / -1; }
+.itm-preset-picker,
+.itm-edge-builder,
+.itm-node-editor,
+.itm-skill-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.itm-step-list { display: grid; gap: 0.35rem; padding-left: 1.5rem; }
+.itm-step-list li { align-items: center; display: grid; gap: 0.35rem; grid-template-columns: auto 1fr repeat(3, auto); }
+.itm-step-list span { color: var(--itm-muted); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.itm-tree-editor { margin-top: 1rem; }
+.itm-tree-viewport {
+  background-color: #0c1118;
+  background-image: var(--itm-tree-background, radial-gradient(circle at center, rgb(130 174 210 / 8%), transparent 55%));
+  border: 1px solid var(--itm-border);
+  height: 520px;
+  overflow: hidden;
+  position: relative;
+}
+
+.itm-tree-layer {
+  height: 650px;
+  position: absolute;
+  transform-origin: 0 0;
+  width: 1000px;
+}
+
+.itm-tree-edges { inset: 0; pointer-events: none; position: absolute; }
+.itm-tree-edges line { fill: none; stroke-width: 3; }
+.edge-requirement { stroke: var(--itm-gold); }
+.edge-alternative { stroke: var(--itm-blue); stroke-dasharray: 9 6; }
+.edge-crossRef { stroke: var(--itm-violet); stroke-dasharray: 3 5; }
+.edge-decorative { stroke: var(--itm-border); stroke-width: 1 !important; }
+
+.itm-tree-layer .itm-studio-node {
+  cursor: grab;
+  min-height: 48px;
+  position: absolute;
+  width: 140px;
+  z-index: 2;
+}
+
+.itm-tree-layer .itm-studio-node:active { cursor: grabbing; }
+.itm-node-editor { background: var(--itm-elevated); border: 1px solid var(--itm-border); margin-top: 0.6rem; padding: 0.6rem; }
+.itm-node-editor h3 { flex-basis: 100%; }
+
+.itm-creation-wizard {
+  --itm-border: #424c5c;
+  --itm-gold: #d6b574;
+  --itm-red: #d78080;
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+}
+
+.itm-creation-wizard section { display: grid; gap: 0.65rem; }
+.itm-creation-wizard label { display: grid; gap: 0.25rem; }
+.itm-creation-wizard label:has(input[type="radio"]) { grid-template-columns: auto 1fr; }
+.itm-wizard-attributes { display: grid; gap: 0.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.itm-creation-wizard dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; }
+.itm-creation-wizard dd { margin: 0; }
 
 .itm-validation-errors,
 .itm-error { color: var(--itm-red); }

@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { finalizeCreation, validateCreationDraft } from "../src/domain/creation.js";
+
+function system() {
+  return {
+    creationComplete: false,
+    identity: {},
+    attributes: Object.fromEntries(["for", "des", "con", "int", "sab", "car", "san", "hon"].map((id) => [id, { value: id === "hon" ? 0 : 10 }])),
+    progression: {
+      version: 0,
+      wallets: Object.fromEntries(["pt", "psv", "pcl", "prc", "pch"].map((id) => [id, { received: 0, spent: 0 }])),
+      ledger: [], acquiredNodes: []
+    }
+  };
+}
+
+const draft = {
+  step: 5, profile: "alpha", level: 1,
+  identity: { name: "Teste", pronouns: "", origin: "Vale", history: "", objectives: "" },
+  attributes: { for: 15, des: 14, con: 13, int: 12, sab: 10, car: 8 }
+};
+
+test("wizard Alfa valida orçamento e gera concessões uma única vez", () => {
+  assert.equal(validateCreationDraft(draft).valid, true);
+  const result = finalizeCreation({
+    actorId: "a", system: system(), draft, expectedVersion: 0, transactionId: "create",
+    entryIds: { pt: "pt", psv: "psv", pcl: "pcl", prc: "prc", pch: "pch" },
+    createdBy: "gm", worldTime: 0, realTimestamp: 1
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.update["system.progression"].wallets.pt.received, 4);
+  assert.equal(result.update["system.creationComplete"], true);
+  assert.equal(finalizeCreation({ actorId: "a", system: { ...system(), creationComplete: true }, draft, expectedVersion: 0 }).reason, "already-complete");
+});
+
+test("wizard Oficial não inventa concessões e preserva rascunho", () => {
+  const official = structuredClone(draft);
+  official.profile = "official";
+  official.attributes = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 };
+  const result = finalizeCreation({ actorId: "a", system: system(), draft: official, expectedVersion: 0 });
+  assert.equal(result.ok, true);
+  assert.equal(result.update["system.progression"].wallets.pt.received, 0);
+  assert.equal(result.update["system.creationDraft"].identity.origin, "Vale");
+});
+
+test("wizard rejeita Alfa acima do orçamento e estado obsoleto", () => {
+  const invalid = structuredClone(draft);
+  invalid.attributes = { for: 15, des: 15, con: 15, int: 15, sab: 15, car: 15 };
+  assert.equal(validateCreationDraft(invalid).valid, false);
+  assert.equal(finalizeCreation({ actorId: "a", system: system(), draft, expectedVersion: 2 }).reason, "stale-state");
+});

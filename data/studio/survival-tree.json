@@ -21,7 +21,7 @@
     { "id": "medicinal-food", "title": "Comida medicinal", "x": 520, "y": 160, "cost": 3, "visibility": "public", "prerequisite": { "all": [{ "node": "nutrition" }, { "node": "skills:medicine" }] } },
     { "id": "ingredients", "title": "Ingredientes", "x": 600, "y": 80, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
     { "id": "gastronomy", "title": "Gastronomia", "x": 760, "y": 80, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
-    { "id": "arcane-recipe", "title": "Receita arcana", "x": 700, "y": 0, "cost": 5, "visibility": "secret", "prerequisite": { "all": [{ "node": "ingredients" }, { "node": "gastronomy" }, { "gmApproval": true }] } }
+    { "placeholderId": "unknown-slot-1", "title": "Desconhecido", "x": 700, "y": 0, "visibility": "unknown", "placeholder": true }
   ],
   "edges": [
     { "from": "fundamentals", "to": "camp", "role": "requirement" },
@@ -36,12 +36,9 @@
     { "from": "camp", "to": "provisions", "role": "requirement", "groupId": "provisions-and" },
     { "from": "hunting", "to": "provisions", "role": "requirement", "groupId": "provisions-and" },
     { "from": "smoking", "to": "provisions", "role": "alternative" },
-    { "from": "skills:medicine", "to": "medicinal-food", "role": "crossRef" },
-    { "from": "ingredients", "to": "arcane-recipe", "role": "requirement" },
-    { "from": "gastronomy", "to": "arcane-recipe", "role": "requirement" }
+    { "from": "skills:medicine", "to": "medicinal-food", "role": "crossRef" }
   ],
   "requirementGroups": [
-    { "target": "provisions", "operator": "OR", "requirements": ["camp", "hunting", "smoking"] },
-    { "target": "arcane-recipe", "operator": "AND", "requirements": ["ingredients", "gastronomy"] }
+    { "target": "provisions", "operator": "OR", "requirements": ["camp", "hunting", "smoking"] }
   ]
 }

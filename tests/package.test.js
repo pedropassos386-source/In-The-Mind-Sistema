@@ -11,16 +11,11 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   assert.deepEqual(manifest.compatibility, { minimum: "14.368", verified: "14" });
   assert.deepEqual(manifest.grid, { type: 1, distance: 1.5, units: "m", diagonals: 0 });
   assert.deepEqual(Object.keys(manifest.documentTypes.Actor), ["character"]);
+  assert.equal(manifest.socket, true, "comandos autoritativos usam o socket do sistema");
   assert.equal(manifest.relationships, undefined);
-  assert.equal(manifest.version, "0.4.0");
-  assert.equal(
-    manifest.manifest,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json"
-  );
-  assert.equal(
-    manifest.download,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.4.0/release/in-the-mind-v0.4.0.zip"
-  );
+  assert.equal(manifest.version, "0.5.0-alpha.0");
+  assert.equal(manifest.manifest, undefined, "branch de revisão não anuncia manifesto ainda não publicado");
+  assert.equal(manifest.download, undefined, "branch de revisão não anuncia pacote ainda não publicado");
 });
 
 test("modelos não contêm classes ou raças definitivas", async () => {
@@ -35,6 +30,22 @@ test("ficha expõe as cinco áreas aprovadas", async () => {
   for (const tab of ["skills", "survival", "class", "ancestry", "hero-path"]) {
     assert.match(source, new RegExp(`data-tab="${tab}"`, "u"));
   }
+  assert.doesNotMatch(source, /name="system\.skills\.\{\{id\}\}\.bt"/u, "BT não pode ser editado diretamente pelo formulário");
+  assert.match(source, /data-action="promote-skill"/u);
+});
+
+test("Studio oferece editores visuais sem classes ou raças", async () => {
+  const source = await readFile(new URL("../templates/studio/studio.hbs", import.meta.url), "utf8");
+  for (const marker of ["itm-ability-editor", "itm-tree-editor", "data-tree-viewport", "data-action=\"add-step\""]) {
+    assert.match(source, new RegExp(marker, "u"));
+  }
+  assert.match(source, /Classes e raças: não disponíveis/u);
+});
+
+test("wizard mínimo possui cinco etapas e confirmação explícita", async () => {
+  const source = await readFile(new URL("../templates/wizard/creation.hbs", import.meta.url), "utf8");
+  for (const step of [1, 2, 3, 4, 5]) assert.match(source, new RegExp(`draft.step ${step}`, "u"));
+  assert.match(source, /data-action="wizard-finish"/u);
 });
 
 test("regras provisórias do catálogo permanecem desativadas", async () => {

@@ -12,6 +12,7 @@
         </button>
         {{#if itm.isGM}}<button type="button" data-action="open-studio"><i class="fas fa-diagram-project"></i> ITM Studio</button>{{/if}}
         {{#if itm.isGM}}{{#if itm.isAlpha}}<button type="button" data-action="grant-alpha"><i class="fas fa-coins"></i> Conceder Alfa</button>{{/if}}{{/if}}
+        {{#unless system.creationComplete}}<button type="button" data-action="open-creation"><i class="fas fa-user-plus"></i> Continuar criação</button>{{/unless}}
       </div>
     </div>
   </header>
@@ -92,17 +93,14 @@
               <span>{{name}}</span>
               <span>{{requirement}}</span>
               <span>{{categoryLabel}}</span>
-              <select name="system.skills.{{id}}.bt" aria-label="BT de {{name}}" {{#unless unlocked}}disabled{{/unless}}>
-                <option value="0" {{#if (eq bt 0)}}selected{{/if}}>0 — Não treinado</option>
-                <option value="1" {{#if (eq bt 1)}}selected{{/if}}>1 — Novato</option>
-                <option value="2" {{#if (eq bt 2)}}selected{{/if}}>2 — Aprendiz</option>
-                <option value="3" {{#if (eq bt 3)}}selected{{/if}}>3 — Especialista</option>
-                <option value="4" {{#if (eq bt 4)}}selected{{/if}}>4 — Mestre</option>
-                <option value="5" {{#if (eq bt 5)}}selected{{/if}}>5 — Grão-Mestre</option>
-              </select>
+              <span title="BT só pode mudar pelo serviço transacional">{{bt}} — {{rankName}}</span>
               <output>{{ptSpent}}</output>
               <output>{{passive}}</output>
-              <button type="button" data-action="roll-skill" data-skill-id="{{id}}" {{#unless canRoll}}disabled{{/unless}}>Rolar</button>
+              <span class="itm-skill-actions">
+                <button type="button" data-action="roll-skill" data-skill-id="{{id}}" {{#unless canRoll}}disabled{{/unless}}>Rolar</button>
+                <button type="button" data-action="promote-skill" data-skill-id="{{id}}" {{#unless canPromote}}disabled{{/unless}} title="{{promotion.cost}} PT; saldo {{promotion.before}} → {{promotion.after}}">Treinar</button>
+                {{#if canReverse}}<button type="button" data-action="reverse-skill" data-skill-id="{{id}}">Estornar</button>{{/if}}
+              </span>
             </div>
           {{/each}}
         </section>
@@ -116,8 +114,10 @@
         {{#each itm.survivalTree.nodes}}
           <article class="itm-tree-node {{#if (eq visibility 'secret')}}is-secret{{/if}} {{#if acquired}}is-acquired{{/if}}">
             <strong>{{title}}</strong><small>{{cost}} PSV • {{id}}</small>
-            {{#if prerequisite}}<span>Possui pré-requisitos</span>{{else}}<span>Nó inicial</span>{{/if}}
-            {{#if acquired}}<span>✓ Adquirido</span>{{else}}<button type="button" data-action="acquire-node" data-node-id="{{id}}" {{#unless purchasable}}disabled{{/unless}}>Aprender</button>{{/if}}
+            {{#if placeholder}}<span>Conteúdo ainda não revelado.</span>{{else}}
+              {{#if prerequisite}}<span>Possui pré-requisitos</span>{{else}}<span>Nó inicial</span>{{/if}}
+              {{#if acquired}}<span>✓ Adquirido</span>{{#if @root.itm.isGM}}<button type="button" data-action="reverse-node" data-node-id="{{id}}">Estornar</button>{{/if}}{{else}}<button type="button" data-action="acquire-node" data-node-id="{{id}}" {{#unless purchasable}}disabled{{/unless}}>Aprender</button>{{/if}}
+            {{/if}}
           </article>
         {{/each}}
       </div>

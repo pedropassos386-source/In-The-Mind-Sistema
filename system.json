@@ -2,10 +2,8 @@
   "id": "in-the-mind",
   "title": "In The Mind",
   "description": "Sistema nativo In The Mind. Alfa de desenvolvimento com regras rastreáveis e ITM Studio declarativo.",
-  "version": "0.4.0",
+  "version": "0.5.0-alpha.0",
   "url": "https://github.com/pedropassos386-source/In-The-Mind-Sistema",
-  "manifest": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json",
-  "download": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.4.0/release/in-the-mind-v0.4.0.zip",
   "compatibility": {
     "minimum": "14.368",
     "verified": "14"
@@ -39,7 +37,7 @@
       "path": "lang/pt-BR.json"
     }
   ],
-  "socket": false,
+  "socket": true,
   "grid": {
     "type": 1,
     "distance": 1.5,

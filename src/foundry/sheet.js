@@ -9,9 +9,10 @@ import { calculateMaxEnergy } from "../domain/energy.js";
 import { buildTest } from "../domain/rolls.js";
 import { sendTransparentRoll } from "./chat.js";
 import { ITMStudioApp } from "../studio/app.js";
-import { acquireNode } from "../domain/acquisition.js";
 import { canAcquireNode } from "../domain/prerequisites.js";
-import { alphaWalletsAtLevel } from "../domain/progression.js";
+import { previewSkillPromotion } from "../domain/skill-progression.js";
+import { requestAuthoritativeCommand } from "./authority.js";
+import { ITMCreationWizard } from "./wizard.js";
 
 const ActorSheetBase = globalThis.foundry?.appv1?.sheets?.ActorSheet ?? globalThis.ActorSheet;
 
@@ -53,11 +54,21 @@ export class ITMActorSheet extends ActorSheetBase {
       skills: SKILLS.filter(({ attribute: id }) => id === attribute.id).map((definition) => {
         const data = system.skills[definition.id];
         const pa = system.attributes[attribute.id].pa;
+        const promotion = previewSkillPromotion({
+          definition,
+          skill: data,
+          attributeValue: system.attributes[attribute.id].value,
+          progression: system.progression,
+          targetBt: Number(data.bt) + 1
+        });
         return {
           ...definition,
           ...data,
           categoryLabel: definition.category === "common" ? "Comum" : "Técnica",
           rankName: TRAINING_RANKS[data.bt]?.name ?? "Não treinado",
+          promotion,
+          canPromote: promotion.ok,
+          canReverse: globalThis.game.user.isGM && Number(data.bt) > 0,
           passive: data.unlocked
             ? calculatePassive({ proficiency: pa, trainingBonus: data.effectiveBt })
             : "—"
@@ -70,6 +81,7 @@ export class ITMActorSheet extends ActorSheetBase {
     const visibleNodes = survivalTree.nodes
       .filter((node) => node.visibility !== "secret" || globalThis.game.user.isGM)
       .map((node) => {
+        if (node.placeholder) return { ...node, acquired: false, purchasable: false };
         const acquired = acquiredNodes.includes(node.id);
         const eligibility = canAcquireNode(node, {
           nodes: survivalTree.nodes,
@@ -110,7 +122,11 @@ export class ITMActorSheet extends ActorSheetBase {
     html.find("[data-action='resist']").on("click", (event) => this.#rollResistance(event));
     html.find("[data-action='open-studio']").on("click", () => new ITMStudioApp().render(true));
     html.find("[data-action='acquire-node']").on("click", (event) => this.#acquireNode(event));
+    html.find("[data-action='reverse-node']").on("click", (event) => this.#reverseNode(event));
     html.find("[data-action='grant-alpha']").on("click", (event) => this.#grantAlpha(event));
+    html.find("[data-action='promote-skill']").on("click", (event) => this.#promoteSkill(event));
+    html.find("[data-action='reverse-skill']").on("click", (event) => this.#reverseSkill(event));
+    html.find("[data-action='open-creation']").on("click", () => new ITMCreationWizard(this.actor).render(true));
   }
 
   async #initializeDerived(event) {
@@ -174,22 +190,12 @@ export class ITMActorSheet extends ActorSheetBase {
     const tree = await response.json();
     const node = tree.nodes.find(({ id }) => id === event.currentTarget.dataset.nodeId);
     if (!node) return globalThis.ui.notifications.error("Nó não encontrado.");
-    const randomId = globalThis.foundry.utils.randomID();
-    const result = acquireNode({
-      node: { ...node, wallet: tree.wallet },
-      nodes: tree.nodes,
-      progression: this.actor.system.progression,
-      level: this.actor.system.level,
-      attributes: Object.fromEntries(Object.entries(this.actor.system.attributes).map(([id, data]) => [id, data.value])),
-      gmApproved: globalThis.game.user.isGM,
-      transaction: {
-        entryId: randomId,
-        transactionId: randomId,
-        actorId: this.actor.id,
-        createdBy: globalThis.game.user.id,
-        worldTime: globalThis.game.time.worldTime,
-        realTimestamp: Date.now()
-      }
+    if (!globalThis.window.confirm(`Aprender ${node.title} por ${node.cost} ${tree.wallet.toUpperCase()}?`)) return;
+    const result = await requestAuthoritativeCommand({
+      type: "node.acquire",
+      actorId: this.actor.id,
+      nodeId: node.id,
+      expectedVersion: this.actor.system.progression.version
     });
     if (!result.ok) return globalThis.ui.notifications.warn(`Compra recusada: ${result.reason}.`);
     await this.actor.update({ "system.progression": result.progression });
@@ -203,23 +209,69 @@ export class ITMActorSheet extends ActorSheetBase {
       return globalThis.ui.notifications.warn("Selecione o perfil Alfa experimental antes de conceder pontos.");
     }
     if (!globalThis.window.confirm(`Conceder diferenças do perfil Alfa até o nível ${this.actor.system.level}?`)) return;
-    const totals = alphaWalletsAtLevel(this.actor.system.level);
-    const progression = structuredClone(this.actor.system.progression);
-    const transactionId = globalThis.foundry.utils.randomID();
-    for (const [walletId, target] of Object.entries(totals)) {
-      const wallet = progression.wallets[walletId];
-      const delta = target - Number(wallet.received ?? 0);
-      if (delta <= 0) continue;
-      wallet.received = target;
-      progression.ledger.push({
-        entryId: globalThis.foundry.utils.randomID(), transactionId, actorId: this.actor.id,
-        wallet: walletId, delta, reason: `Perfil Alfa até nível ${this.actor.system.level}`,
-        sourceId: "profile.alpha", grantKey: `${this.actor.id}:${walletId}:alpha:${this.actor.system.level}`,
-        level: this.actor.system.level, createdBy: globalThis.game.user.id,
-        worldTime: globalThis.game.time.worldTime, realTimestamp: Date.now()
-      });
-    }
-    await this.actor.update({ "system.progression": progression });
+    const result = await requestAuthoritativeCommand({
+      type: "alpha.grant",
+      actorId: this.actor.id,
+      expectedVersion: this.actor.system.progression.version
+    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Concessão recusada: ${result.reason}.`);
     globalThis.ui.notifications.info("Concessões Alfa aplicadas sem apagar gastos ou histórico.");
+  }
+
+  async #reverseNode(event) {
+    event.preventDefault();
+    if (!globalThis.game.user.isGM) return;
+    const nodeId = event.currentTarget.dataset.nodeId;
+    if (!globalThis.window.confirm("Estornar este nó pelo custo histórico? Dependentes serão bloqueados.")) return;
+    const result = await requestAuthoritativeCommand({
+      type: "node.reverse",
+      actorId: this.actor.id,
+      nodeId,
+      expectedVersion: this.actor.system.progression.version
+    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Estorno recusado: ${result.reason}.`);
+    globalThis.ui.notifications.info(`Nó estornado; ${result.refunded} pontos devolvidos.`);
+  }
+
+  async #promoteSkill(event) {
+    event.preventDefault();
+    const skillId = event.currentTarget.dataset.skillId;
+    const definition = SKILLS.find(({ id }) => id === skillId);
+    const skill = this.actor.system.skills[skillId];
+    const preview = previewSkillPromotion({
+      definition,
+      skill,
+      attributeValue: this.actor.system.attributes[definition.attribute].value,
+      progression: this.actor.system.progression,
+      targetBt: Number(skill.bt) + 1
+    });
+    if (!preview.ok) return globalThis.ui.notifications.warn(`Treinamento recusado: ${preview.reason}.`);
+    const message = `${definition.name}: BT ${preview.currentBt} → ${preview.targetBt}\nCusto: ${preview.cost} PT\nSaldo: ${preview.before} → ${preview.after}\n\nConfirmar?`;
+    if (!globalThis.window.confirm(message)) return;
+    const result = await requestAuthoritativeCommand({
+      type: "skill.promote",
+      actorId: this.actor.id,
+      skillId,
+      targetBt: preview.targetBt,
+      expectedVersion: preview.progressionVersion,
+      level: this.actor.system.level
+    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Treinamento recusado: ${result.reason}. Reabra a ficha e tente novamente.`);
+    globalThis.ui.notifications.info(`${definition.name} avançou para BT ${preview.targetBt}.`);
+  }
+
+  async #reverseSkill(event) {
+    event.preventDefault();
+    const skillId = event.currentTarget.dataset.skillId;
+    if (!globalThis.window.confirm("Estornar a última promoção desta perícia pelo custo histórico?")) return;
+    const result = await requestAuthoritativeCommand({
+      type: "skill.reverse",
+      actorId: this.actor.id,
+      skillId,
+      expectedVersion: this.actor.system.progression.version,
+      level: this.actor.system.level
+    });
+    if (!result.ok) return globalThis.ui.notifications.warn(`Estorno recusado: ${result.reason}.`);
+    globalThis.ui.notifications.info(`Promoção estornada; ${result.refunded} PT devolvidos.`);
   }
 }

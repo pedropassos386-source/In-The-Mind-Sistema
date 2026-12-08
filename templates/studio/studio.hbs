@@ -16,15 +16,47 @@
     <section class="itm-validation-errors"><h2>Erros</h2>{{#each definitionValidation.errors}}<p>{{this}}</p>{{/each}}</section>
   {{/unless}}
 
-  <nav class="itm-studio-nav" aria-label="Categorias do Studio">
-    <span class="is-active">Habilidades</span><span>Árvores</span><span>Classes</span><span>Raças</span><span>Itens</span><span>Perfis</span><span>Publicações</span>
+  <nav class="itm-studio-nav" aria-label="Editores disponíveis">
+    <a class="is-active" href="#itm-ability-editor">Habilidade</a><a href="#itm-tree-editor">Árvore</a>
+    <span title="Fora do escopo desta etapa">Classes e raças: não disponíveis</span>
   </nav>
 
-  <section class="itm-editor-grid">
+  <section id="itm-ability-editor" class="itm-editor-grid">
     <div>
-      <h2>Editor declarativo</h2>
-      <p>JSON validado; código JavaScript, imports e acesso a globais são recusados.</p>
-      <textarea name="draft" class="itm-code-editor" spellcheck="false">{{draftText}}</textarea>
+      <h2>Editor visual de habilidade</h2>
+      <div class="itm-visual-form">
+        <label>ID estável <input name="ability.id" value="{{ability.id}}" required></label>
+        <label>Nome <input name="ability.name" value="{{ability.name}}" required></label>
+        <label>Status <select name="ability.status"><option value="draft" {{#if (eq ability.status 'draft')}}selected{{/if}}>draft</option><option value="playtest" {{#if (eq ability.status 'playtest')}}selected{{/if}}>playtest</option><option value="pending" {{#if (eq ability.status 'pending')}}selected{{/if}}>pending</option></select></label>
+        <label>Gatilho <select name="ability.trigger"><option value="manual" {{#if (eq ability.activation.type 'manual')}}selected{{/if}}>manual</option><option value="action" {{#if (eq ability.activation.type 'action')}}selected{{/if}}>ação</option><option value="bonus" {{#if (eq ability.activation.type 'bonus')}}selected{{/if}}>bônus</option><option value="reaction" {{#if (eq ability.activation.type 'reaction')}}selected{{/if}}>reação</option><option value="passive" {{#if (eq ability.activation.type 'passive')}}selected{{/if}}>passiva</option></select></label>
+        <label>Alvo <select name="ability.target"><option value="self" {{#if (eq abilityTarget.kind 'self')}}selected{{/if}}>próprio</option><option value="selected" {{#if (eq abilityTarget.kind 'selected')}}selected{{/if}}>selecionado</option><option value="hostile" {{#if (eq abilityTarget.kind 'hostile')}}selected{{/if}}>hostil</option><option value="ally" {{#if (eq abilityTarget.kind 'ally')}}selected{{/if}}>aliado</option></select></label>
+        <label>Alcance <input name="ability.range" value="{{abilityTarget.range}}"></label>
+        <label>Recurso <select name="ability.costResource"><option value="pen" {{#if (eq abilityCost.resource 'pen')}}selected{{/if}}>PEN</option><option value="pv" {{#if (eq abilityCost.resource 'pv')}}selected{{/if}}>PV</option><option value="ps" {{#if (eq abilityCost.resource 'ps')}}selected{{/if}}>PS</option></select></label>
+        <label>Custo <input name="ability.costAmount" type="number" min="0" value="{{abilityCost.amount}}"></label>
+        <label>Duração <input name="ability.durationValue" type="number" min="0" value="{{abilityDuration.value}}"></label>
+        <label>Unidade <select name="ability.durationUnit"><option value="instant" {{#if (eq abilityDuration.unit 'instant')}}selected{{/if}}>instantânea</option><option value="turn" {{#if (eq abilityDuration.unit 'turn')}}selected{{/if}}>turno</option><option value="round" {{#if (eq abilityDuration.unit 'round')}}selected{{/if}}>rodada</option><option value="minute" {{#if (eq abilityDuration.unit 'minute')}}selected{{/if}}>minuto</option></select></label>
+        <label class="itm-full-row">Descrição <textarea name="ability.description">{{ability.description}}</textarea></label>
+      </div>
+
+      <h3>Passos declarativos</h3>
+      <input type="search" data-preset-search placeholder="Pesquisar presets" aria-label="Pesquisar presets">
+      <div class="itm-preset-picker">
+        <select name="presetToAdd">
+          {{#each presets.presets}}<option value="{{id}}" data-preset-id="{{id}}">{{id}} — {{category}}</option>{{/each}}
+        </select>
+        <button type="button" data-action="add-step">Adicionar passo</button>
+      </div>
+      <ol class="itm-step-list">
+        {{#each abilitySteps}}
+          <li><code>{{preset}}</code><span>{{json}}</span><button type="button" data-action="move-step" data-index="{{index}}" data-direction="-1" aria-label="Mover acima">↑</button><button type="button" data-action="move-step" data-index="{{index}}" data-direction="1" aria-label="Mover abaixo">↓</button><button type="button" data-action="remove-step" data-index="{{index}}" aria-label="Remover">×</button></li>
+        {{/each}}
+      </ol>
+
+      <details>
+        <summary>JSON avançado</summary>
+        <p>Código, imports e acesso a globais são recusados.</p>
+        <textarea name="draft" class="itm-code-editor" spellcheck="false">{{draftText}}</textarea>
+      </details>
       <div class="itm-actions">
         <button type="submit"><i class="fas fa-floppy-disk"></i> Validar e salvar</button>
         <button type="button" data-action="simulate"><i class="fas fa-flask"></i> Simular</button>
@@ -38,24 +70,57 @@
         <p>PEN: {{simulation.before.resources.pen.value}} → {{simulation.after.resources.pen.value}}</p>
         <p>PV: {{simulation.before.resources.pv.value}} → {{simulation.after.resources.pv.value}}</p>
         <p>Passos: {{simulation.log.length}}</p>
+        <ol>{{#each simulation.log}}<li><code>{{type}}</code> {{text}}</li>{{/each}}</ol>
         {{#if simulation.error}}<p class="itm-error">{{simulation.error}}</p>{{/if}}
       {{else}}<p>Corrija o rascunho para simular.</p>{{/if}}
     </aside>
   </section>
 
-  <section>
+  <section id="itm-tree-editor" class="itm-tree-editor">
     <h2>{{tree.title}}</h2>
-    <p>Grafo assimétrico demonstrativo; contém AND/OR, referência cruzada, exclusividade, nó inato e segredo GM.</p>
-    <div class="itm-studio-graph">
-      {{#each tree.nodes}}
-        <article class="itm-studio-node {{#if (eq visibility 'secret')}}is-secret{{/if}}">
-          <strong>{{title}}</strong>
-          <small>{{id}} • {{cost}} PSV</small>
-        </article>
-      {{/each}}
+    <p>Fixture de playtest. Definições secretas reais não ficam neste arquivo; o placeholder não contém metadados confidenciais.</p>
+    <textarea name="treeDraft" hidden>{{treeText}}</textarea>
+    <div class="itm-tree-toolbar">
+      <input type="search" data-tree-search placeholder="Buscar nós" aria-label="Buscar nós">
+      <input name="treeBackground" value="{{treeBackground}}" placeholder="systems/in-the-mind/.../fundo.svg" aria-label="Imagem de fundo local">
+      <button type="button" data-action="update-background">Aplicar fundo</button>
+      <button type="button" data-action="add-node">Novo nó</button>
+      <button type="button" data-action="fit-tree">Ajustar à tela</button>
+      <details><summary>Legenda</summary><span class="edge-requirement">Requisito</span> <span class="edge-alternative">Alternativa</span> <span class="edge-crossRef">Referência cruzada</span> <span class="edge-decorative">Decoração</span></details>
     </div>
-    {{#each tree.requirementGroups}}
-      <p><strong>{{operator}}</strong>: {{requirements}} → {{target}}</p>
-    {{/each}}
+    <div class="itm-edge-builder">
+      <select name="edgeFrom">{{#each tree.nodes}}{{#if id}}<option value="{{id}}">{{title}}</option>{{/if}}{{/each}}</select>
+      <span>→</span>
+      <select name="edgeTo">{{#each tree.nodes}}{{#if id}}<option value="{{id}}">{{title}}</option>{{/if}}{{/each}}</select>
+      <select name="edgeRole"><option value="requirement">requisito</option><option value="alternative">alternativa</option><option value="crossRef">referência cruzada</option><option value="decorative">decoração</option></select>
+      <button type="button" data-action="connect-nodes">Conectar</button>
+    </div>
+    <div class="itm-tree-viewport" data-tree-viewport data-scale="1" {{#if treeBackground}}style="--itm-tree-background:url('{{treeBackground}}')"{{/if}}>
+      <div class="itm-tree-layer" data-tree-layer>
+        <svg class="itm-tree-edges" width="1000" height="650" aria-hidden="true">
+          {{#each tree.edges}}<line class="edge-{{role}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"></line>{{/each}}
+        </svg>
+      {{#each tree.nodes}}
+        <button type="button" class="itm-studio-node {{#if placeholder}}is-secret{{/if}}" data-tree-node data-node-id="{{id}}" style="left:{{x}}px;top:{{y}}px">
+          <strong>{{title}}</strong>
+          <small>{{#if placeholder}}{{placeholderId}}{{else}}{{id}} • {{cost}} {{wallet}}{{/if}}</small>
+        </button>
+      {{/each}}
+      </div>
+    </div>
+
+    <aside class="itm-node-editor" data-node-editor hidden>
+      <h3>Editar nó selecionado</h3>
+      <input name="node.id" readonly aria-label="ID do nó">
+      <input name="node.title" placeholder="Título" aria-label="Título">
+      <input name="node.cost" type="number" min="0" aria-label="Custo">
+      <select name="node.wallet"><option value="pt">PT</option><option value="psv">PSV</option><option value="pcl">PCL</option><option value="prc">PRC</option><option value="pch">PCH</option></select>
+      <select name="node.visibility"><option value="public">público</option><option value="owner">dono</option><option value="secret">secreto (Document GM)</option></select>
+      <input name="node.exclusivityGroup" placeholder="Grupo exclusivo" aria-label="Grupo exclusivo">
+      <select name="node.operator"><option value="NONE">sem grupo</option><option value="AND">AND</option><option value="OR">OR</option><option value="N_OF">N-of</option></select>
+      <input name="node.nOf" type="number" min="1" value="1" aria-label="Quantidade N-of">
+      <input name="node.requirements" placeholder="ids separados por vírgula" aria-label="Requisitos">
+      <button type="button" data-action="update-node">Aplicar ao rascunho</button>
+    </aside>
   </section>
 </form>

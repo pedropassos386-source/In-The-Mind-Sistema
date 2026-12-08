@@ -81,3 +81,37 @@ export function reverseLedgerEntry(ledger, { entryId, transactionId, createdBy, 
     realTimestamp
   });
 }
+
+export function grantAlphaWallets({ actorId, level, progression, expectedVersion, transactionId, entryIds, createdBy, worldTime, realTimestamp }) {
+  const actualVersion = Number(progression?.version ?? 0);
+  if (Number(expectedVersion) !== actualVersion) {
+    return { ok: false, reason: "stale-state", expectedVersion, actualVersion, progression };
+  }
+  if ((progression.ledger ?? []).some((entry) => entry.transactionId === transactionId)) {
+    return { ok: false, reason: "duplicate", progression };
+  }
+  const totals = alphaWalletsAtLevel(level);
+  const wallets = structuredClone(progression.wallets);
+  const ledger = [...(progression.ledger ?? [])];
+  let granted = 0;
+  for (const [wallet, target] of Object.entries(totals)) {
+    const current = Number(wallets[wallet]?.received ?? 0);
+    const delta = target - current;
+    if (delta <= 0) continue;
+    const grantKey = `${actorId}:${wallet}:alpha:${level}`;
+    if (ledger.some((entry) => entry.grantKey === grantKey)) continue;
+    wallets[wallet] = { ...wallets[wallet], received: target };
+    ledger.push({
+      entryId: entryIds[wallet], transactionId, grantKey, actorId, wallet, delta,
+      reason: `Perfil Alfa até nível ${level}`, sourceId: "profile.alpha", level,
+      createdBy, worldTime, realTimestamp
+    });
+    granted += delta;
+  }
+  return {
+    ok: true,
+    reason: null,
+    granted,
+    progression: { ...progression, version: actualVersion + 1, wallets, ledger }
+  };
+}

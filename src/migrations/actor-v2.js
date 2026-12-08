@@ -8,6 +8,7 @@ export function actorV2Migration(system = {}) {
     "system.creationComplete": system.creationComplete ?? false,
     "system.identity": system.identity ?? { pronouns: "", origin: "", history: "", objectives: "" },
     "system.progression": system.progression ?? {
+      version: 0,
       wallets: {
         pt: { ...EMPTY_WALLET }, psv: { ...EMPTY_WALLET }, pcl: { ...EMPTY_WALLET },
         prc: { ...EMPTY_WALLET }, pch: { ...EMPTY_WALLET }
