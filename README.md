@@ -34,12 +34,11 @@ No Foundry, abra **Game Systems → Install System**, cole a URL abaixo em **Man
 confirme a instalação:
 
 ```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json
 ```
 
 ## Estado da compatibilidade
 
-O manifesto adota o Foundry VTT 13 como baseline mínimo. O código usa APIs públicas mantidas
-nesse major e possui testes locais do domínio, mas o campo `verified` permanece intencionalmente
-ausente até o gate manual em uma instância Foundry licenciada confirmar abertura, salvamento e
-reabertura da ficha sem erros de console.
+O manifesto atual é destinado ao **Foundry VTT 14 build 368**, versão informada pelo primeiro
+usuário de teste. Ele usa o schema de manifesto do V14 e o registro de fichas da coleção moderna.
+A abertura, o salvamento e a reabertura da ficha ainda devem ser confirmados no runtime licenciado.

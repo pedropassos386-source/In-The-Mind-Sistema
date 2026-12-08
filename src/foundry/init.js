@@ -5,10 +5,12 @@ import { ITMStudioApp } from "../studio/app.js";
 
 export function registerFoundryHooks() {
   globalThis.Hooks.once("init", () => {
-    console.info("In The Mind | Inicializando sistema 0.2.0");
+    console.info("In The Mind | Inicializando sistema 0.3.0 para Foundry 14.368");
     globalThis.CONFIG.Actor.documentClass = ITMActor;
-    globalThis.Actors.unregisterSheet("core", globalThis.ActorSheet, { types: ["character"] });
-    globalThis.Actors.registerSheet(SYSTEM_ID, ITMActorSheet, {
+    const actors = globalThis.foundry.documents.collections.Actors;
+    const coreActorSheet = globalThis.foundry.appv1.sheets.ActorSheet;
+    actors.unregisterSheet("core", coreActorSheet, { types: ["character"] });
+    actors.registerSheet(SYSTEM_ID, ITMActorSheet, {
       types: ["character"],
       makeDefault: true,
       label: "In The Mind"

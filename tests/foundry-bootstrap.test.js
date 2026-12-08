@@ -35,7 +35,7 @@ globalThis.Hooks = {
   on(name, callback) { callbacks.on.set(name, callback); }
 };
 globalThis.CONFIG = { Actor: {} };
-globalThis.Actors = {
+const ActorsCollectionStub = {
   unregisterSheet(...args) { calls.sheets.push(["unregister", ...args]); },
   registerSheet(...args) { calls.sheets.push(["register", ...args]); }
 };
@@ -45,6 +45,9 @@ globalThis.game = {
   }
 };
 globalThis.foundry = {
+  documents: {
+    collections: { Actors: ActorsCollectionStub }
+  },
   appv1: {
     sheets: { ActorSheet: ActorSheetStub },
     api: { FormApplication: FormApplicationStub }

@@ -7,15 +7,18 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.
 test("manifesto declara sistema nativo e compatibilidade conservadora", async () => {
   const manifest = await readJson("../system.json");
   assert.equal(manifest.id, "in-the-mind");
-  assert.deepEqual(manifest.compatibility, { minimum: "13" });
+  assert.equal(manifest.type, "system");
+  assert.deepEqual(manifest.compatibility, { minimum: "14.368", verified: "14.368" });
+  assert.deepEqual(manifest.grid, { type: 1, distance: 1.5, units: "m", diagonals: 0 });
+  assert.deepEqual(Object.keys(manifest.documentTypes.Actor), ["character"]);
   assert.equal(manifest.relationships, undefined);
   assert.equal(
     manifest.manifest,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json"
+    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json"
   );
   assert.equal(
     manifest.download,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/release/in-the-mind-v0.2.0.zip"
+    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.3.0/release/in-the-mind-v0.3.0.zip"
   );
 });
 

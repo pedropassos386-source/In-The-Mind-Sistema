@@ -6,7 +6,7 @@
 npm run check
 ```
 
-O pacote instalável é gerado em `dist/in-the-mind/`. Para um Foundry VTT 13 local e licenciado,
+O pacote instalável é gerado em `dist/in-the-mind/`. Para um Foundry VTT 14.368 local e licenciado,
 copie ou vincule essa pasta para `Data/systems/in-the-mind`, reinicie o Foundry e habilite o
 sistema ao criar um mundo de teste.
 
@@ -15,10 +15,13 @@ sistema ao criar um mundo de teste.
 No Foundry, use **Game Systems → Install System** e informe:
 
 ```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.2.0/system.json
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json
 ```
 
-O manifesto referencia o arquivo `release/in-the-mind-v0.2.0.zip` preservado pela mesma tag.
+O manifesto referencia o arquivo `release/in-the-mind-v0.3.0.zip` preservado pela tag `v0.3.0`.
+
+Se a versão 0.2.0 estiver instalada, remova-a na tela **Game Systems**, reinicie o Setup e instale
+novamente com a URL acima. A 0.2.0 era destinada ao Foundry 13 e não fica disponível no V14.
 
 ## Roteiro manual obrigatório no Foundry
 
@@ -35,4 +38,5 @@ O manifesto referencia o arquivo `release/in-the-mind-v0.2.0.zip` preservado pel
     desativado, grafo AND com duas dependências e botão de publicação indisponível.
 11. Salvar, fechar e reabrir a ficha; confirmar ausência de erro no console.
 
-Até esse roteiro ser executado, o projeto não declara nenhuma versão como `verified`.
+O manifesto declara o build 14.368 como alvo de compatibilidade; o roteiro acima continua sendo o
+gate funcional antes de considerar a ficha validada integralmente.
