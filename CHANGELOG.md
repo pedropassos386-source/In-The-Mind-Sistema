@@ -2,6 +2,7 @@
 
 ## 0.4.0-alpha.1 — 2026-12-08
 
+- publica manifesto da `main` e ZIP versionado para instalação no Foundry;
 - adiciona perfil Oficial/Alfa, identidade, cinco carteiras e schema de Actor v2;
 - adiciona ledger idempotente, custos Alfa e pré-requisitos de grafo;
 - adiciona engine declarativa segura, simulador e rollback;
@@ -9,7 +10,7 @@
 - adiciona árvore experimental de sobrevivência com 15 nós e presets lote 1;
 - adiciona serviços puros para SAN, descanso, reservas, integridade e acontecimentos;
 - adiciona migração idempotente, validação de conteúdo, pacote ZIP e relatórios de gate/teste;
-- mantém classes e raças definitivas fora do catálogo e omite URLs não publicadas.
+- mantém classes e raças definitivas fora do catálogo.
 
 ## 0.3.0 — 2026-12-08
 

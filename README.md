@@ -33,11 +33,15 @@ O build é gerado em `dist/in-the-mind/`. Consulte [docs/installation.md](docs/i
 para instalação local e [docs/rules-traceability.md](docs/rules-traceability.md) para a relação
 entre regras, código e testes.
 
-## Instalação da Alfa
+## Instalação por manifesto
 
-Esta branch não publica automaticamente. Gere o ZIP com `npm run package` e instale-o manualmente.
-O pacote Alfa omite `manifest` e `download` deliberadamente até existir release autorizada. A release
-pública anterior 0.3.0 não contém os recursos Alfa desta branch.
+No Foundry, abra **Game Systems → Install System** e use:
+
+```text
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```
+
+Também é possível gerar o ZIP local com `npm run package`.
 
 ## Estado da compatibilidade
 

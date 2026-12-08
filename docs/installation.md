@@ -11,10 +11,15 @@ O build é gerado em `dist/in-the-mind/` e o ZIP em `release/in-the-mind-v0.4.0-
 Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
 selecione o sistema ao criar um mundo de teste.
 
-## Manifesto
+## Instalação por manifesto
 
-A Alfa não possui URL publicada. O `system.json` omite `manifest` e `download` até uma release ser
-explicitamente autorizada. A URL antiga instala 0.3.0 e não serve para validar esta entrega.
+No Foundry, abra **Game Systems → Install System** e informe:
+
+```text
+https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```
+
+Não use a URL antiga da branch `codex/etapas-01-02`: ela permanece na versão 0.3.0.
 
 ## Roteiro manual obrigatório no Foundry
 
