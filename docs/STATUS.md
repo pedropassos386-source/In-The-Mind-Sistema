@@ -1,6 +1,6 @@
 # STATUS — lacunas e checkpoint
 
-Atualizado em 08/12/2026. Branch: `main`. Pacote: `0.4.0`.
+Atualizado em 08/12/2026. Branch: `codex/gate-runtime-progression-studio`. Pacote local: `0.5.0-alpha.0`.
 
 ## Lacunas de regra que permanecem visíveis
 
@@ -14,19 +14,20 @@ Atualizado em 08/12/2026. Branch: `main`. Pacote: `0.4.0`.
 | ITM-EQUIPMENT | Qualidade, desgaste e integridade finais | Invariante D≤I≤O e valores fornecidos pelo conteúdo | Quais gatilhos e escalas finais? |
 | ITM-HERO-PATH | Estágios, queda, redenção e custos | Carteira PCH independente de HON; sem automação moral | Quais estágios e compromissos? |
 | ITM-CONTENT | Classes, raças, economia, criaturas e magia | Editores/contratos e exemplos isolados | Quais catálogos serão homologados? |
-| ITM-RUNTIME | Validação Foundry licenciada multiusuário | Build, testes puros e checklist manual | O pacote abre sem erros no Foundry 14.368/14.371? |
+| ITM-RUNTIME | Validação Foundry licenciada multiusuário | Build, stubs, pacote e checklist reproduzível | O pacote abre sem erros no Foundry 14.368/14.371? |
 
 ## Gates
 
 | Gate | Estado | Evidência |
 |---|---|---|
 | G0 | PASS | Base inventariada; branch separada; ADRs; fontes 0.2 consultadas; baseline preservada. |
-| G1 | PARTIAL | Sistema instalável manualmente, Actor/ficha/schema 2, identidade, tokens visuais e migração idempotente. Wizard e smoke real bloqueados. |
-| G2 | PASS em domínio / BLOCKED em runtime | PA/BT/PT/PIR, A01, 70 perícias, carteiras Alfa, atributos 27 pontos, ledger e testes. |
-| G3 | PARTIAL | Custos PEN, expressões allowlist, presets iniciais, preview e rollback. Ataque/dano/autoridade multiusuário pendentes. |
-| G4 | PARTIAL | Studio salva rascunho, valida, simula e publica snapshot; árvore demo AND/OR/cross-ref/segredo e compra transacional de nó. Editor gráfico visual completo pendente. |
-| G5–G10 | NOT RUN | Exigem expansão vertical e validação em Foundry/playtest; não declarados prontos. |
+| G1 | PARTIAL | Actor/ficha/schema 3, migrações idempotentes e wizard retomável. Smoke real bloqueado. |
+| G2 | PASS em domínio / BLOCKED em runtime | PA/BT/PT/PIR, treinamento transacional, preview, confirmação, estorno histórico e concorrência otimista testados. |
+| G3 | PARTIAL | Custos PEN, engine allowlist, comandos GM e fila por Actor. Autoridade real e desconexão precisam do runtime. |
+| G4 | PARTIAL | Studio visual de Habilidade/Árvore, canvas, pan/zoom, drag, conexões, validação, simulação e publicação GM. UX real bloqueada. |
+| G5 | PARTIAL | Wizard de cinco etapas, perfil Oficial/Alfa, atributos, carteiras e retomada; Alfa exige GM e evita grant duplicado. |
+| G6–G10 | NOT RUN | Exigem domínios e playtest não autorizados nesta etapa. |
 
 ## Próxima tarefa exata
 
-Executar o ZIP em um Foundry VTT 14.368 licenciado, capturar erros de console, validar Actor CRUD, concessão Alfa, compra de nó e Studio com GM/jogador. Em seguida adicionar autoridade GM/socket e teste real de concorrência para transações multiusuário.
+Executar o ZIP em um Foundry VTT 14.368+ licenciado com GM e jogador. Validar init/ready, migração v3, fila de comandos, timeout/GM offline, wizard, treinamento, segredo, Studio visual, publicação e persistência após reload. Não promover o gate sem essa evidência.

@@ -28,6 +28,11 @@
 | Integridade D≤I≤O | Design delegado sobre regra recuperada | `equipment.js` | desgaste, reparo e restauração |
 | Dado de Acontecimentos | Aprovado/parametrizado | `events.js` | extremo selecionado e deduplicação |
 | Classes/raças definitivas | Não homologadas | estados vazios e contratos do Studio | nenhuma definição canônica |
+| Promoção BT com débito PT | Aprovado + arquitetura transacional | `skill-progression.js`, comandos GM e ficha | preview, promoção, bloqueios, concorrência e estorno |
+| Autoridade e versão otimista | Decisão técnica | `engine/authority.js`, `foundry/authority.js` | GM obrigatório, stale state e fila por Actor |
+| Segredo real | Decisão de segurança | Items ownership `NONE`, `secrets.js`; fixture sem definição secreta | ausência de id/título/efeitos/requisitos no payload |
+| Studio visual Habilidade/Árvore | Design delegado | `studio/editor.js`, `studio/app.js`, template | serialização, steps, nós, arestas, N-of e fundo seguro |
+| Wizard mínimo | Design delegado | `creation.js`, `foundry/wizard.js` | Oficial sem grants, Alfa 27 pontos e idempotência |
 
 Os arquivos-fonte anexados pelo usuário são a referência normativa. O catálogo JSON registra
 status e fonte, mas não substitui o livro nem promove exemplos a regras.

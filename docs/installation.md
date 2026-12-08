@@ -7,19 +7,14 @@ npm run check
 npm run package
 ```
 
-O build é gerado em `dist/in-the-mind/` e o ZIP em `release/in-the-mind-v0.4.0.zip`.
+O build é gerado em `dist/in-the-mind/` e o ZIP de revisão em `release/in-the-mind-v0.5.0-alpha.0.zip`.
 Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
 selecione o sistema ao criar um mundo de teste.
 
-## Instalação por manifesto
+## Branch de revisão
 
-No Foundry, abra **Game Systems → Install System** e informe:
-
-```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
-```
-
-Não use a URL antiga da branch `codex/etapas-01-02`: ela permanece na versão 0.3.0.
+Esta branch não foi publicada e não deve ser instalada por manifesto. Use o ZIP local gerado por
+`npm run package`. A URL da `main` continua servindo a versão pública e não representa esta revisão.
 
 ## Roteiro manual obrigatório no Foundry
 

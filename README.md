@@ -2,7 +2,7 @@
 
 Alfa de desenvolvimento do sistema nativo **In The Mind**, sem dependência de D&D5e.
 
-Esta branch evolui as etapas 01 e 02 e entrega partes verificáveis dos Gates G0–G4:
+Esta branch de revisão evolui as etapas 01 e 02 e entrega partes verificáveis dos Gates G0–G5:
 
 - manifesto, bootstrap e localização pt-BR;
 - modelos iniciais de Actor e Item;
@@ -11,6 +11,10 @@ Esta branch evolui as etapas 01 e 02 e entrega partes verificáveis dos Gates G0
 - cinco carteiras, ledger idempotente, pré-requisitos AND/OR/n-of e perfil Alfa isolado;
 - engine declarativa inicial com fórmulas allowlist, preview e rollback;
 - ITM Studio com rascunho de mundo, validação, simulação e publicação explícita de snapshot;
+- treinamento de perícias e compra/estorno de nós com ledger, confirmação e versão otimista;
+- comandos seriados pelo GM para concessões, compras e publicação;
+- editor visual inicial de Habilidade/Árvore e wizard mínimo retomável;
+- segredos removidos das fixtures estáticas e payloads sanitizados;
 - árvore demonstrativa de sobrevivência, SAN, descanso, equipamentos e acontecimentos em domínio puro;
 - testes automatizados, build reproduzível e documentação de rastreabilidade.
 
@@ -33,18 +37,13 @@ O build é gerado em `dist/in-the-mind/`. Consulte [docs/installation.md](docs/i
 para instalação local e [docs/rules-traceability.md](docs/rules-traceability.md) para a relação
 entre regras, código e testes.
 
-## Instalação por manifesto
+## Instalação desta branch
 
-No Foundry, abra **Game Systems → Install System** e use:
-
-```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
-```
-
-Também é possível gerar o ZIP local com `npm run package`.
+Gere o ZIP local com `npm run package`. A versão de revisão `0.5.0-alpha.0` não contém URLs de
+manifesto/download, pois não foi publicada. A versão pública da `main` continua separada.
 
 ## Estado da compatibilidade
 
-O manifesto exige **Foundry VTT 14 build 368** e segue o formato oficial da geração 14.
-Abertura, salvamento, migração e multiusuário ainda precisam concluir o roteiro no runtime licenciado.
+O pacote exige **Foundry VTT 14 build 368** e segue o formato oficial da geração 14.
+Abertura, salvamento, migração, UI e multiusuário continuam `BLOCKED` até o roteiro no runtime licenciado.
 Veja [docs/STATUS.md](docs/STATUS.md) e [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
