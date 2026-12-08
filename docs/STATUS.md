@@ -1,6 +1,6 @@
 # STATUS — lacunas e checkpoint
 
-Atualizado em 08/12/2026. Branch de origem: `codex/gate-runtime-progression-studio`. Pacote distribuível: `0.5.0-alpha.0`.
+Atualizado em 08/12/2026. Branch: `codex/itm-0.6-integrated`. Pacote de revisão: `0.6.0-alpha.0`.
 
 ## Lacunas de regra que permanecem visíveis
 
@@ -16,18 +16,18 @@ Atualizado em 08/12/2026. Branch de origem: `codex/gate-runtime-progression-stud
 | ITM-CONTENT | Classes, raças, economia, criaturas e magia | Editores/contratos e exemplos isolados | Quais catálogos serão homologados? |
 | ITM-RUNTIME | Validação Foundry licenciada multiusuário | Build, stubs, pacote e checklist reproduzível | O pacote abre sem erros no Foundry 14.368/14.371? |
 
-## Gates
+## Gates 0.6
 
 | Gate | Estado | Evidência |
 |---|---|---|
-| G0 | PASS | Base inventariada; branch separada; ADRs; fontes 0.2 consultadas; baseline preservada. |
-| G1 | PARTIAL | Actor/ficha/schema 3, migrações idempotentes e wizard retomável. Smoke real bloqueado. |
-| G2 | PASS em domínio / BLOCKED em runtime | PA/BT/PT/PIR, treinamento transacional, preview, confirmação, estorno histórico e concorrência otimista testados. |
-| G3 | PARTIAL | Custos PEN, engine allowlist, comandos GM e fila por Actor. Autoridade real e desconexão precisam do runtime. |
-| G4 | PARTIAL | Studio visual de Habilidade/Árvore, canvas, pan/zoom, drag, conexões, validação, simulação e publicação GM. UX real bloqueada. |
-| G5 | PARTIAL | Wizard de cinco etapas, perfil Oficial/Alfa, atributos, carteiras e retomada; Alfa exige GM e evita grant duplicado. |
-| G6–G10 | NOT RUN | Exigem domínios e playtest não autorizados nesta etapa. |
+| A — baseline/segurança | PARTIAL / runtime BLOCKED | Baseline 66/66; guard ampliado; socket sensível removido; criação/nível/derivados/migração PT testados. Hooks não são fronteira server-side e exigem Foundry real. |
+| B — conteúdo/Studio conectado | PASS em domínio / PARTIAL em adaptador | Catálogo SemVer, snapshots, dependências, ciclos, import/export, atribuição e fatia vertical persistente testados. CRUD real de Item/Actor bloqueado. |
+| C — visual/cinco árvores | PARTIAL | Pan/zoom, snapping, undo/redo, duplicação/remoção, FilePicker seguro e estados textuais. Minimap, múltiplas árvores simultâneas e captura visual real pendentes. |
+| D — criação/classe/raça | PARTIAL | Wizard de 9 etapas, schema 6, seleção versionada; editores demonstrativos desativados. Não há conteúdo definitivo nem regras de herança/multiclasse. |
+| E — engine/combate | PARTIAL | ITM-REG-028 corrigida, tabela validada, cards integram naturais; pipeline parametrizado com confirmação/compensação testado. Fluxo Foundry completo de alvo/chat/aplicação está pendente. |
+| F — sistemas gerais | PARTIAL em domínio | Inventário transacional, SAN, descanso, reservas e integridade testados. Interfaces e taxas pendentes permanecem desligadas. |
+| G — testes/instalação | PASS em Node/ZIP / BLOCKED em runtime | `npm run ci`, 87 testes, build e verificação de ZIP. Foundry 14.368/14.371, multiusuário e screenshots não executados. |
 
 ## Próxima tarefa exata
 
-Executar o ZIP em um Foundry VTT 14.368+ licenciado com GM e jogador. Validar init/ready, migração v3, fila de comandos, timeout/GM offline, wizard, treinamento, segredo, Studio visual, publicação e persistência após reload. Não promover o gate sem essa evidência.
+Executar o ZIP 0.6 em Foundry VTT 14.368 ou 14.371 licenciado com GM e jogador. Validar migrações 4–6, catálogo de Items, imutabilidade, wizard de nove etapas, atribuição, compra/execução/reload, payload secreto, FilePicker e cards de acontecimento. Não promover o runtime sem essa evidência.

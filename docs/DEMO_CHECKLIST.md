@@ -1,17 +1,26 @@
-# Roteiro de demonstração (10–15 minutos)
+# Roteiro de demonstração 0.6 (15–20 minutos)
 
-1. Registre versão/build exatos do Foundry, instale o ZIP local e crie um mundo com o sistema In The Mind.
-2. Em configurações, escolha `Oficial 0.2` ou `Alfa experimental` e explique o aviso.
-3. Crie um Actor `character`, abra a ficha e preencha identidade e atributos.
-4. Use **Inicializar derivados** e confira SAN, PS e PEN.
-5. Abra Perícias; confirme que BT não é campo editável. Treine um grau, confira preview/custo/PT/ledger, tente duas abas e estorne como GM.
-6. Abra Sobrevivência e mostre a árvore demo, o nó secreto apenas como GM e as cinco carteiras.
-7. Abra o ITM Studio, edite a habilidade pelo formulário visual, pesquise/reordene presets e valide; JSON fica apenas no modo avançado.
-8. Simule a habilidade: confira PEN 2→−7, PV e log; provoque erro e confira rollback. Na árvore, teste pan/zoom, drag, arestas e serialização.
-9. Publique explicitamente o snapshot e confira o Item `contentDefinition` criado no mundo.
-10. Feche/reabra Actor e Studio; confirme persistência e ausência de concessões duplicadas.
-11. Entre como jogador e confirme que Studio/publicação ficam restritos; inspecione payload/rede e confirme que id, título, efeito e requisitos secretos não chegam.
-12. Desligue o GM, tente comprar/treinar e confirme erro útil; reconecte, recarregue o mundo e valide persistência.
-13. Registre console, warnings, versão/build e resultado em `docs/TEST_REPORT.md` como PASS/FAIL/BLOCKED.
+Pré-condição: backup do mundo, Foundry 14.368 ou 14.371 licenciado, um GM e um jogador.
 
-Ataque, crítico/durabilidade, alimentação e descanso ainda são serviços puros, não um fluxo completo de UI; não demonstrar como concluídos. Testes Node/stub não substituem esta lista.
+1. Instale o ZIP local, registre versão/build e abra o console antes de criar o mundo.
+2. Crie o mundo com **In The Mind** e confirme `init`, `setup` e `ready` sem exceções.
+3. Crie um Actor `character`; percorra as nove etapas do wizard, feche no meio e retome.
+4. Inicialize derivados, altere nível e atributos e confirme que recalcular não cura PV/PS/PEN.
+5. Migre uma cópia de Actor 0.5 com `trainingPoints`; confirme carteira PT, backup e ledger único.
+6. Treine BT com saldo suficiente/insuficiente, tente duas abas e estorne pelo custo histórico.
+7. Como GM, abra o ITM Studio, crie dois rascunhos, duplique um e valide SemVer/dependências.
+8. Edite uma árvore: pan/zoom, snap, undo/redo, duplicação, remoção e fundo escolhido pelo FilePicker.
+9. Publique um snapshot e confirme que editar o rascunho não altera a versão publicada.
+10. Atribua o snapshot ao Actor; adquira um nó e confirme o identificador com versão do conteúdo.
+11. Execute uma habilidade publicada, feche/reabra a ficha e confira saldo, log e persistência.
+12. Role naturais 1 e 20 e um gatilho contextual; confira proposta única de acontecimento no chat.
+13. Exercite um ataque parametrizado com confirmação GM; provoque falha parcial e confira compensação.
+14. Entre como jogador: Studio/publicação/comandos privilegiados ficam indisponíveis e definições
+    secretas não aparecem no payload, HTML, console ou rede.
+15. Teste 1280×720, 1920×1080 e largura aproximada de 680px; registre console e screenshots.
+16. Recarregue o mundo e repita compra/execução com GM desconectado e reconectado.
+17. Registre cada resultado em `docs/TEST_REPORT.md` como PASS, FAIL ou BLOCKED.
+
+Não apresentar como concluídos: conteúdo definitivo de classe/raça, fórmulas pendentes de CA/dano,
+política de dados descartados, minimapa ou isolamento contra cliente hostil. Testes Node não
+substituem este roteiro.

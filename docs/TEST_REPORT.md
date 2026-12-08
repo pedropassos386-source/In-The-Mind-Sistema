@@ -4,18 +4,21 @@ Data: 08/12/2026 • ambiente: Node.js no Codex Cloud • alvo declarado: Foundr
 
 | Categoria | Estado | Comando/evidência |
 |---|---|---|
-| Baseline antes das alterações | PASS | `npm run check`: 42 testes, 0 falhas. |
-| Sintaxe/lint | PASS | `npm run lint`: 51 arquivos validados. |
-| Unitários e contratos | PASS | `npm test`: 66 testes, 0 falhas. |
+| Baseline 0.5 antes das alterações | PASS | `npm run check`: 66 testes, 0 falhas; 51 arquivos; 18 regras; 15 nós; 9 presets. |
+| Sintaxe/lint 0.6 | PASS | `npm run lint`: 68 arquivos JavaScript validados (contagem final esperada após script de ZIP). |
+| Unitários e contratos 0.6 | PASS | `npm test`: 87 testes, 0 falhas. |
 | Conteúdo | PASS | `npm run validate:content`: 18 regras, 15 nós, 9 presets. |
 | Build | PASS | `npm run build`: `dist/in-the-mind`. |
-| Pacote manual | PASS | `npm run package`: ZIP com `system.json` na raiz. |
+| Pacote/manifesto | PASS | `npm run package && npm run verify:package`: 73 entradas, `system.json` 0.6 na raiz e caminhos válidos. |
 | Foundry init/setup/ready real | BLOCKED | Nenhum executável/licença Foundry localizado no ambiente; não baixado por restrição de licença. |
 | CRUD e persistência real | NOT RUN | Requer mundo de teste. |
 | GM + jogador / concorrência | NOT RUN | Requer dois usuários no runtime real. |
 | Capturas 1280×720, 1920×1080, ~680px | NOT RUN | Requer renderização real do Foundry. |
 | Playtest e balanceamento | NOT RUN | Perfil Alfa não é declarado balanceado. |
 
-Novos casos: preview e promoção BT, saldo insuficiente, técnica bloqueada, mutação direta recusada, estorno pelo custo histórico, duas tentativas concorrentes, versão obsoleta, comandos GM, concessão Alfa, compra/estorno de nó, dependentes, segredo sanitizado, editor determinístico, fundo local seguro, migração v3 e wizard retomável sem concessão duplicada.
+Novos casos 0.6: recálculo sem cura, PT legado com backup, nível 1/5/10/15/20, campos críticos, custos inválidos, catálogo SemVer, dependências/ciclos, import/export, snapshots imutáveis, classe/raça demonstrativas, wizard com seleção fixada, aquisição namespaceada, execução/reload, eventos 1/20/contextuais/deduplicação, tabela D12, ataque/compensação, inventário/transferência e migrações 4–6.
 
 Limite explícito: testes Node e stubs de bootstrap não equivalem a uma execução real no Foundry.
+
+Artefato: `release/in-the-mind-v0.6.0-alpha.0.zip`
+SHA-256: `1687af83cf70e4f62de06ceb4979363c5399433f1fa7dac2723d448516d5679b`

@@ -7,11 +7,11 @@ import { migrateWorldActorsV3 } from "../migrations/actor-v3.js";
 import { migrateWorldActorsV4 } from "../migrations/actor-v4.js";
 import { migrateWorldActorsV5 } from "../migrations/actor-v5.js";
 import { migrateWorldActorsV6 } from "../migrations/actor-v6.js";
-import { hasProtectedActorMutation, registerAuthoritySocket } from "./authority.js";
+import { hasProtectedActorMutation } from "./authority.js";
 
 export function registerFoundryHooks() {
   globalThis.Hooks.once("init", () => {
-    console.info("In The Mind | Inicializando sistema 0.5.0-alpha.0 para Foundry 14.368");
+    console.info("In The Mind | Inicializando sistema 0.6.0-alpha.0 para Foundry 14.368");
     globalThis.CONFIG.Actor.documentClass = ITMActor;
     const actors = globalThis.foundry.documents.collections.Actors;
     const coreActorSheet = globalThis.foundry.appv1.sheets.ActorSheet;
@@ -102,7 +102,6 @@ export function registerFoundryHooks() {
     return true;
   });
   globalThis.Hooks.once("ready", async () => {
-    registerAuthoritySocket();
     if (!globalThis.game.user.isGM) return;
     const current = Number(globalThis.game.settings.get(SYSTEM_ID, "schemaVersion") ?? 1);
     if (current >= 6) return;

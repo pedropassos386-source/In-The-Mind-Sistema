@@ -2,7 +2,7 @@
 
 Alfa de desenvolvimento do sistema nativo **In The Mind**, sem dependência de D&D5e.
 
-Esta branch de revisão evolui as etapas 01 e 02 e entrega partes verificáveis dos Gates G0–G5:
+Esta branch de revisão evolui a base 0.5 para `0.6.0-alpha.0` e entrega partes verificáveis dos Gates A–G:
 
 - manifesto, bootstrap e localização pt-BR;
 - modelos iniciais de Actor e Item;
@@ -10,16 +10,24 @@ Esta branch de revisão evolui as etapas 01 e 02 e entrega partes verificáveis 
 - núcleo puro de PA, BT/PT, Resistir, vantagem/desvantagem, A01, SAN/PS e PEN;
 - cinco carteiras, ledger idempotente, pré-requisitos AND/OR/n-of e perfil Alfa isolado;
 - engine declarativa inicial com fórmulas allowlist, preview e rollback;
-- ITM Studio com rascunho de mundo, validação, simulação e publicação explícita de snapshot;
+- ITM Studio com catálogo de Items, múltiplos rascunhos, validação, importação/exportação e snapshots imutáveis;
 - treinamento de perícias e compra/estorno de nós com ledger, confirmação e versão otimista;
-- comandos seriados pelo GM para concessões, compras e publicação;
-- editor visual inicial de Habilidade/Árvore e wizard mínimo retomável;
+- comandos locais e seriados pelo GM para concessões, compras, criação, nível, atribuição e execução;
+- editor visual de Habilidade/Árvore com snapping, undo/redo, FilePicker, catálogo e publicação ponta a ponta;
+- editores de classe e raça estritamente demonstrativos, sem conteúdo homologado;
+- wizard retomável de nove etapas com seleção versionada opcional de classe/raça;
+- correção ITM-REG-028, editor de tabelas e pipeline parametrizado de ataque/compensação;
+- inventário transacional puro com equipamento, consumo, desgaste, reparo e transferência planejada;
 - segredos removidos das fixtures estáticas e payloads sanitizados;
 - árvore demonstrativa de sobrevivência, SAN, descanso, equipamentos e acontecimentos em domínio puro;
 - testes automatizados, build reproduzível e documentação de rastreabilidade.
 
 Classes, raças e habilidades definitivas não fazem parte desta entrega. Parâmetros pendentes ou
 experimentais são identificados e não se tornam regra oficial.
+
+Por segurança, esta revisão não aceita comandos sensíveis de jogador pelo socket nativo: o handler
+não recebe identidade confiável do remetente. Compras, criação, evolução e execução persistente ficam
+locais ao GM até existir um mecanismo autenticado e testado no runtime.
 
 ## Desenvolvimento
 
@@ -37,15 +45,16 @@ O build é gerado em `dist/in-the-mind/`. Consulte [docs/installation.md](docs/i
 para instalação local e [docs/rules-traceability.md](docs/rules-traceability.md) para a relação
 entre regras, código e testes.
 
-## Instalação por manifesto
+## Instalação da revisão
 
-No Foundry, abra **Game Systems → Install System** e use:
+Gere e instale o ZIP local:
 
-```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
+```bash
+npm run ci
 ```
 
-O ZIP também pode ser gerado localmente com `npm run package`.
+O arquivo fica em `release/in-the-mind-v0.6.0-alpha.0.zip`. Esta branch não anuncia `manifest` ou
+`download`: a `main` pública continua separada até revisão humana. Veja [docs/installation.md](docs/installation.md).
 
 ## Estado da compatibilidade
 

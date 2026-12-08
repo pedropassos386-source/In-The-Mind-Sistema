@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0-alpha.0 — branch de revisão, não publicado
+
+- restringe mutações sensíveis ao GM local porque o socket nativo não autentica o remetente;
+- protege campos críticos, elimina escrita redundante e separa inicialização de recálculo sem cura;
+- migra PT legado com backup, controla nível por marcos e amplia o Actor até o schema 6;
+- adiciona catálogo canônico de conteúdo em Items, SemVer, snapshots imutáveis, revisão, arquivo e import/export;
+- conecta árvore/habilidade publicadas à atribuição, aquisição, execução e persistência versionada;
+- adiciona controles visuais de árvore, FilePicker seguro, estados textuais e identidade acessível;
+- adiciona editores demonstrativos de classe/raça e wizard retomável de nove etapas;
+- corrige ITM-REG-028, adiciona tabela de acontecimentos e pipeline de ataque parametrizado;
+- adiciona inventário transacional puro e CI para testes, conteúdo, manifesto e ZIP;
+- mantém `compatibility.verified` ausente e runtime Foundry real como `BLOCKED`.
+
 ## 0.5.0-alpha.0 — 2026-12-08
 
 - substitui edição direta de BT por promoção PT transacional com preview e estorno histórico;

@@ -3,7 +3,6 @@ import { validateStudioDefinition } from "../domain/studio.js";
 import { executeActorCommand } from "../engine/authority.js";
 import { actorAssignedContent, resolvePublishedContent, worldContentCatalog } from "./content.js";
 
-const CHANNEL = `system.${SYSTEM_ID}`;
 const actorQueues = new Map();
 
 function primaryActiveGM() {
@@ -120,10 +119,6 @@ export async function requestAuthoritativeCommand(command) {
   };
   if (!globalThis.game.user.isGM) return { ok: false, reason: primaryActiveGM() ? "gm-local-approval-required" : "gm-offline" };
   return enqueueAsGM(request);
-}
-
-export function registerAuthoritySocket() {
-  globalThis.game.socket.on(CHANNEL, () => undefined);
 }
 
 export async function publishDefinitionAsGM(definition) {

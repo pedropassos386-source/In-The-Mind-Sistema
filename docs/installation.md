@@ -1,41 +1,38 @@
-# Instalação e validação local da Alfa
+# Instalação e atualização da revisão 0.6
 
-## Build
+Esta branch produz um pacote de revisão local. Ela não publica manifesto, tag ou GitHub Release e
+não deve ser instalada pelo manifesto da `main`, que continua representando a versão pública 0.5.
+
+## Gerar e validar
+
+Requer Node.js 20 ou superior:
 
 ```bash
-npm run check
-npm run package
+npm run ci
 ```
 
-O build é gerado em `dist/in-the-mind/` e o ZIP de revisão em `release/in-the-mind-v0.5.0-alpha.0.zip`.
-Extraia o ZIP em `Data/systems/in-the-mind`, mantendo `system.json` na raiz, reinicie o Foundry e
-selecione o sistema ao criar um mundo de teste.
+O comando executa lint, 87 testes, validação de conteúdo, build, empacotamento e auditoria do ZIP.
+O resultado esperado é `release/in-the-mind-v0.6.0-alpha.0.zip`, com `system.json` na raiz.
 
-## Instalação por manifesto
+## Instalar localmente no Foundry
 
-No Foundry, abra **Game Systems → Install System** e informe:
+1. Faça backup do mundo e encerre o Foundry.
+2. Extraia o ZIP para `Data/systems/in-the-mind`, substituindo somente a instalação desse sistema.
+3. Confirme `Data/systems/in-the-mind/system.json` — não deixe uma pasta extra entre eles.
+4. Reinicie o Foundry 14.368 ou superior e crie um mundo de teste antes de abrir dados importantes.
+5. Confira no console a inicialização da versão `0.6.0-alpha.0`.
 
-```text
-https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/main/system.json
-```
+## Atualizar uma cópia da 0.5
 
-O download aponta para o ZIP versionado diretamente na `main`; não foi criada tag nem GitHub Release.
+Abra primeiro uma cópia do mundo. As migrações idempotentes elevam Actors ao schema 6, preservam
+campos legados em backup e convertem `trainingPoints` para a carteira PT canônica. Não reverta o
+sistema e continue editando o mesmo mundo: versões antigas não conhecem os novos snapshots.
 
-## Roteiro manual obrigatório no Foundry
+Se ocorrer erro, feche o Foundry, preserve console e mundo afetado, restaure o backup e registre o
+schema anterior, o Actor/Item envolvido e os passos. Não edite manualmente o banco para “corrigir”.
 
-1. Confirmar que o sistema aparece sem aviso de manifesto inválido.
-2. Criar um mundo usando In The Mind e observar o console desde o bootstrap.
-3. Criar um Actor do tipo `character`.
-4. Abrir a ficha e confirmar 8 atributos, 70 perícias e as cinco áreas aprovadas.
-5. Alterar FOR para 9, fechar e reabrir; confirmar PA -1 e persistência do valor.
-6. Alterar INT/SAB e usar **Inicializar derivados**; confirmar SAN e PS.
-7. Definir CON 14, nível 3 e BT Vigor 2; confirmar PEN máximo 23.
-8. Rolar uma perícia e Resistir; conferir fórmula e decomposição no chat, sem BT em Resistir.
-9. Confirmar que técnica bloqueada está indisponível e perícia comum bloqueada rola apenas PA.
-10. Abrir **Configurações → ITM Studio** como GM; validar e simular o fixture declarativo.
-11. Publicar por clique explícito e confirmar a criação de um Item `contentDefinition` versionado.
-12. Salvar, fechar e reabrir a ficha; confirmar ausência de erro e concessões duplicadas.
-13. Repetir como jogador; Studio, publicação, edição alheia e nó secreto devem ficar indisponíveis.
+## Manifesto
 
-O manifesto declara 14.368 como versão mínima e omite `verified` até o runtime real; o roteiro acima continua sendo o
-gate funcional antes de considerar a Alfa validada integralmente. Testes Node não substituem o runtime.
+O `system.json` desta branch omite `manifest` e `download` intencionalmente: apontar a versão 0.6
+para um ZIP ainda não publicado faria o Foundry baixar artefato divergente. Um manifesto instalável
+só deve ser criado numa tag/release imutável depois do gate real no Foundry.

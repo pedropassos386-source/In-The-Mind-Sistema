@@ -1,6 +1,10 @@
 # ADR 0003 — autoridade GM, segredos e Studio visual
 
-Status: aceito para revisão; validação Foundry bloqueada • 08/12/2026.
+Status: parcialmente substituído pelo ADR 0004; validação Foundry bloqueada • 08/12/2026.
+
+Nota 0.6: a decisão 3 abaixo descreve o protótipo 0.5. O canal de pedidos de jogador foi removido
+porque não oferece identidade confiável ao handler; comandos sensíveis agora são locais ao GM.
+O schema atual é 6. As demais decisões históricas permanecem registradas.
 
 ## Contexto
 

@@ -1,0 +1,19 @@
+name: Node checks and package
+
+on:
+  push:
+    branches: [main, "codex/**"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate, test, build and package
+        run: npm run ci
+      - name: Scope note
+        run: echo "CI validates Node, content, manifest and ZIP; it does not execute licensed Foundry runtime tests."
