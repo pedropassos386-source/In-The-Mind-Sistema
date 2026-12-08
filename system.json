@@ -3,6 +3,9 @@
   "title": "In The Mind",
   "description": "Sistema nativo In The Mind. Etapas técnicas 01 e 02.",
   "version": "0.2.0",
+  "url": "https://github.com/pedropassos386-source/In-The-Mind-Sistema",
+  "manifest": "https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json",
+  "download": "https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/in-the-mind-v0.2.0.zip",
   "compatibility": {
     "minimum": "13"
   },

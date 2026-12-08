@@ -28,6 +28,15 @@ O build é gerado em `dist/in-the-mind/`. Consulte [docs/installation.md](docs/i
 para instalação local e [docs/rules-traceability.md](docs/rules-traceability.md) para a relação
 entre regras, código e testes.
 
+## Instalação por manifesto
+
+No Foundry, abra **Game Systems → Install System**, cole a URL abaixo em **Manifest URL** e
+confirme a instalação:
+
+```text
+https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json
+```
+
 ## Estado da compatibilidade
 
 O manifesto adota o Foundry VTT 13 como baseline mínimo. O código usa APIs públicas mantidas

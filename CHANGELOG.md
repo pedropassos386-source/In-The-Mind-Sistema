@@ -12,6 +12,7 @@
 - catálogo versionado com estados `approved`, `provisional` e `unresolved`;
 - ITM Studio inicial somente leitura, habilidade fictícia desativada e grafo AND de exemplo;
 - testes automatizados, ADR, instalação, rastreabilidade e riscos.
+- distribuição por manifesto e pacote ZIP versionado em GitHub Release.
 
 ### Não incluído
 

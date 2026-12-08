@@ -10,6 +10,16 @@ O pacote instalável é gerado em `dist/in-the-mind/`. Para um Foundry VTT 13 lo
 copie ou vincule essa pasta para `Data/systems/in-the-mind`, reinicie o Foundry e habilite o
 sistema ao criar um mundo de teste.
 
+## Instalação por manifesto
+
+No Foundry, use **Game Systems → Install System** e informe:
+
+```text
+https://github.com/pedropassos386-source/In-The-Mind-Sistema/releases/download/v0.2.0/system.json
+```
+
+O manifesto referencia o arquivo `in-the-mind-v0.2.0.zip` publicado na mesma GitHub Release.
+
 ## Roteiro manual obrigatório no Foundry
 
 1. Confirmar que o sistema aparece sem aviso de manifesto inválido.
