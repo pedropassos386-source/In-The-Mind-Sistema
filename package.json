@@ -1,6 +1,6 @@
 {
   "name": "in-the-mind-foundry",
-  "version": "0.3.0",
+  "version": "0.4.0-alpha.1",
   "private": true,
   "type": "module",
   "description": "Sistema nativo In The Mind para Foundry VTT",
@@ -11,6 +11,8 @@
     "test": "node --test",
     "lint": "node scripts/lint.mjs",
     "build": "node scripts/build.mjs",
-    "check": "npm run lint && npm test && npm run build"
+    "validate:content": "node scripts/validate-content.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "check": "npm run lint && npm test && npm run validate:content && npm run build"
   }
 }

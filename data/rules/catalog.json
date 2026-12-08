@@ -69,6 +69,51 @@
       "status": "approved",
       "source": "Caderno 0.2, cap. 17",
       "summary": "Árvores assimétricas, requisitos AND/OR, conexões entre árvores e segredo protegido nos dados."
+    },
+    {
+      "id": "ITM-ALPHA-WALLETS",
+      "status": "delegated-design",
+      "enabled": false,
+      "source": "Master Prompt 1.0, seção 5.1",
+      "summary": "Cinco carteiras e concessões por nível do perfil Alfa; exige seleção explícita do perfil."
+    },
+    {
+      "id": "ITM-ALPHA-ATTRIBUTES",
+      "status": "delegated-design",
+      "enabled": false,
+      "source": "Master Prompt 1.0, seção 5.3",
+      "summary": "Compra experimental de seis atributos com 27 pontos; SAN derivada e HON fora da compra."
+    },
+    {
+      "id": "ITM-SAN-HORROR",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 52-53",
+      "summary": "Graus I-V, CDs, perdas, limiares de PS e colapso agudo sem morte automática."
+    },
+    {
+      "id": "ITM-REG-017-020",
+      "status": "approved",
+      "source": "Caderno 0.2, cap. 13",
+      "summary": "Descansos curto, longo adequado, precário e recuperação de 42 h; descanso não recupera PS."
+    },
+    {
+      "id": "ITM-REG-026",
+      "status": "approved",
+      "source": "Caderno 0.2, cap. 15",
+      "summary": "Estrutura universal de durabilidade e integridade; valores finais permanecem configuráveis."
+    },
+    {
+      "id": "ITM-REG-028",
+      "status": "approved",
+      "source": "Caderno 0.2, cap. 16",
+      "summary": "Extremo natural selecionado dispara acontecimento contextual sem limite artificial por turno."
+    },
+    {
+      "id": "A02-A22",
+      "status": "pending",
+      "enabled": false,
+      "source": "Sabatina de 27/11/2026 não recuperada integralmente",
+      "summary": "Caps específicos e interações permanecem indisponíveis até aprovação recuperada."
     }
   ]
 }

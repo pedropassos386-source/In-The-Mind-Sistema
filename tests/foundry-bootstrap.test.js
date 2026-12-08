@@ -26,6 +26,7 @@ class FormApplicationStub {
 
 const callbacks = { once: new Map(), on: new Map() };
 const calls = { sheets: [], menus: [] };
+const settingValues = new Map([["in-the-mind.studioDraft", ""], ["in-the-mind.ruleProfile", "official"]]);
 
 globalThis.Actor = ActorStub;
 globalThis.ActorSheet = ActorSheetStub;
@@ -41,7 +42,10 @@ const ActorsCollectionStub = {
 };
 globalThis.game = {
   settings: {
-    registerMenu(...args) { calls.menus.push(args); }
+    registerMenu(...args) { calls.menus.push(args); },
+    register() {},
+    get(id, key) { return settingValues.get(`${id}.${key}`); },
+    set(id, key, value) { settingValues.set(`${id}.${key}`, value); }
   }
 };
 globalThis.foundry = {

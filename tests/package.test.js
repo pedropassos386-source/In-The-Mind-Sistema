@@ -8,18 +8,13 @@ test("manifesto declara sistema nativo e compatibilidade conservadora", async ()
   const manifest = await readJson("../system.json");
   assert.equal(manifest.id, "in-the-mind");
   assert.equal(manifest.type, "system");
-  assert.deepEqual(manifest.compatibility, { minimum: "14.368", verified: "14.368" });
+  assert.deepEqual(manifest.compatibility, { minimum: "14.368" });
   assert.deepEqual(manifest.grid, { type: 1, distance: 1.5, units: "m", diagonals: 0 });
   assert.deepEqual(Object.keys(manifest.documentTypes.Actor), ["character"]);
   assert.equal(manifest.relationships, undefined);
-  assert.equal(
-    manifest.manifest,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json"
-  );
-  assert.equal(
-    manifest.download,
-    "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.3.0/release/in-the-mind-v0.3.0.zip"
-  );
+  assert.equal(manifest.version, "0.4.0-alpha.1");
+  assert.equal(manifest.manifest, undefined, "branch de desenvolvimento não anuncia URL ainda não publicada");
+  assert.equal(manifest.download, undefined, "branch de desenvolvimento não anuncia ZIP ainda não publicado");
 });
 
 test("modelos não contêm classes ou raças definitivas", async () => {

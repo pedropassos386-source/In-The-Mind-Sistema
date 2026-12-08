@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "demo.survival",
+  "version": 1,
+  "status": "playtest",
+  "title": "Sobrevivência — demonstração",
+  "wallet": "psv",
+  "origin": "ITM-ARV-001 / exemplo experimental",
+  "nodes": [
+    { "id": "fundamentals", "title": "Fundamentos", "x": 360, "y": 520, "cost": 0, "grantMode": "innate", "visibility": "public" },
+    { "id": "camp", "title": "Acampamento", "x": 160, "y": 400, "cost": 1, "visibility": "public", "prerequisite": { "node": "fundamentals" } },
+    { "id": "exploration", "title": "Exploração", "x": 360, "y": 400, "cost": 1, "visibility": "public", "prerequisite": { "node": "fundamentals" } },
+    { "id": "cooking", "title": "Culinária", "x": 560, "y": 400, "cost": 1, "visibility": "public", "prerequisite": { "node": "fundamentals" } },
+    { "id": "shelter", "title": "Abrigo", "x": 80, "y": 280, "cost": 2, "visibility": "public", "prerequisite": { "node": "camp" } },
+    { "id": "tracking", "title": "Rastreamento", "x": 280, "y": 280, "cost": 2, "visibility": "public", "prerequisite": { "node": "exploration" } },
+    { "id": "hunting", "title": "Caça", "x": 220, "y": 160, "cost": 2, "visibility": "public", "prerequisite": { "node": "tracking" }, "exclusivityGroup": "provision-method" },
+    { "id": "nutrition", "title": "Nutrição", "x": 520, "y": 280, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
+    { "id": "preservation", "title": "Conservação", "x": 650, "y": 280, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
+    { "id": "smoking", "title": "Defumação", "x": 700, "y": 160, "cost": 3, "visibility": "public", "prerequisite": { "node": "preservation" }, "exclusivityGroup": "provision-method" },
+    { "id": "provisions", "title": "Provisões", "x": 390, "y": 80, "cost": 3, "visibility": "public", "prerequisite": { "any": [{ "all": [{ "node": "camp" }, { "node": "hunting" }] }, { "node": "smoking" }] } },
+    { "id": "medicinal-food", "title": "Comida medicinal", "x": 520, "y": 160, "cost": 3, "visibility": "public", "prerequisite": { "all": [{ "node": "nutrition" }, { "node": "skills:medicine" }] } },
+    { "id": "ingredients", "title": "Ingredientes", "x": 600, "y": 80, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
+    { "id": "gastronomy", "title": "Gastronomia", "x": 760, "y": 80, "cost": 2, "visibility": "public", "prerequisite": { "node": "cooking" } },
+    { "id": "arcane-recipe", "title": "Receita arcana", "x": 700, "y": 0, "cost": 5, "visibility": "secret", "prerequisite": { "all": [{ "node": "ingredients" }, { "node": "gastronomy" }, { "gmApproval": true }] } }
+  ],
+  "edges": [
+    { "from": "fundamentals", "to": "camp", "role": "requirement" },
+    { "from": "fundamentals", "to": "exploration", "role": "requirement" },
+    { "from": "fundamentals", "to": "cooking", "role": "requirement" },
+    { "from": "camp", "to": "shelter", "role": "requirement" },
+    { "from": "exploration", "to": "tracking", "role": "requirement" },
+    { "from": "tracking", "to": "hunting", "role": "requirement" },
+    { "from": "cooking", "to": "nutrition", "role": "requirement" },
+    { "from": "cooking", "to": "preservation", "role": "requirement" },
+    { "from": "preservation", "to": "smoking", "role": "requirement" },
+    { "from": "camp", "to": "provisions", "role": "requirement", "groupId": "provisions-and" },
+    { "from": "hunting", "to": "provisions", "role": "requirement", "groupId": "provisions-and" },
+    { "from": "smoking", "to": "provisions", "role": "alternative" },
+    { "from": "skills:medicine", "to": "medicinal-food", "role": "crossRef" },
+    { "from": "ingredients", "to": "arcane-recipe", "role": "requirement" },
+    { "from": "gastronomy", "to": "arcane-recipe", "role": "requirement" }
+  ],
+  "requirementGroups": [
+    { "target": "provisions", "operator": "OR", "requirements": ["camp", "hunting", "smoking"] },
+    { "target": "arcane-recipe", "operator": "AND", "requirements": ["ingredients", "gastronomy"] }
+  ]
+}

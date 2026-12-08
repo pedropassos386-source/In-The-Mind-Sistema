@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "batch": 1,
+  "presets": [
+    { "id": "resource.add", "category": "resources", "authority": "owner", "preview": true },
+    { "id": "resource.restore", "category": "resources", "authority": "owner", "preview": true },
+    { "id": "resource.consume", "category": "resources", "authority": "owner", "preview": true },
+    { "id": "condition.add", "category": "conditions", "authority": "owner", "preview": true },
+    { "id": "condition.remove", "category": "conditions", "authority": "owner", "preview": true },
+    { "id": "message.notify", "category": "control", "authority": "owner", "preview": true },
+    { "id": "note", "category": "control", "authority": "owner", "preview": true },
+    { "id": "manual", "category": "control", "authority": "gm", "preview": true },
+    { "id": "gm.requestDecision", "category": "control", "authority": "gm", "preview": true }
+  ]
+}

@@ -1,41 +1,61 @@
 <form class="itm-studio">
-  <header>
-    <h1>ITM Studio — Sandbox</h1>
-    <p>Estrutura inicial somente leitura. Nada nesta tela é habilidade oficial ou conteúdo publicado.</p>
+  <header class="itm-studio-header">
+    <div><h1>ITM Studio</h1><p>Perfil ativo: <strong>{{ruleProfile}}</strong>. Fixtures abaixo são playtest, nunca conteúdo oficial.</p></div>
+    <span class="itm-status-badge">Alfa experimental</span>
   </header>
 
   <section class="itm-studio-status">
-    <strong>Definição:</strong>
+    <strong>Rascunho:</strong>
     {{#if definitionValidation.valid}}válida{{else}}inválida{{/if}}
-    <strong>Grafo:</strong>
+    <strong>Árvore:</strong>
     {{#if graphValidation.valid}}válido{{else}}inválido{{/if}}
+    <strong>Presets:</strong> {{presets.presets.length}} no lote 1
+  </section>
+
+  {{#unless definitionValidation.valid}}
+    <section class="itm-validation-errors"><h2>Erros</h2>{{#each definitionValidation.errors}}<p>{{this}}</p>{{/each}}</section>
+  {{/unless}}
+
+  <nav class="itm-studio-nav" aria-label="Categorias do Studio">
+    <span class="is-active">Habilidades</span><span>Árvores</span><span>Classes</span><span>Raças</span><span>Itens</span><span>Perfis</span><span>Publicações</span>
+  </nav>
+
+  <section class="itm-editor-grid">
+    <div>
+      <h2>Editor declarativo</h2>
+      <p>JSON validado; código JavaScript, imports e acesso a globais são recusados.</p>
+      <textarea name="draft" class="itm-code-editor" spellcheck="false">{{draftText}}</textarea>
+      <div class="itm-actions">
+        <button type="submit"><i class="fas fa-floppy-disk"></i> Validar e salvar</button>
+        <button type="button" data-action="simulate"><i class="fas fa-flask"></i> Simular</button>
+        <button type="button" data-action="publish"><i class="fas fa-box-archive"></i> Publicar snapshot</button>
+      </div>
+    </div>
+    <aside class="itm-simulation">
+      <h2>Preview transacional</h2>
+      {{#if simulation}}
+        <p><strong>Resultado:</strong> {{#if simulation.ok}}válido{{else}}rollback{{/if}}</p>
+        <p>PEN: {{simulation.before.resources.pen.value}} → {{simulation.after.resources.pen.value}}</p>
+        <p>PV: {{simulation.before.resources.pv.value}} → {{simulation.after.resources.pv.value}}</p>
+        <p>Passos: {{simulation.log.length}}</p>
+        {{#if simulation.error}}<p class="itm-error">{{simulation.error}}</p>{{/if}}
+      {{else}}<p>Corrija o rascunho para simular.</p>{{/if}}
+    </aside>
   </section>
 
   <section>
-    <h2>{{sandbox.ability.name}}</h2>
-    <dl>
-      <dt>ID</dt><dd>{{sandbox.ability.id}}</dd>
-      <dt>Status</dt><dd>{{sandbox.ability.status}} / enabled={{sandbox.ability.enabled}}</dd>
-      <dt>Descrição</dt><dd>{{sandbox.ability.description}}</dd>
-    </dl>
-  </section>
-
-  <section>
-    <h2>Grafo fictício de duas dependências</h2>
+    <h2>{{tree.title}}</h2>
+    <p>Grafo assimétrico demonstrativo; contém AND/OR, referência cruzada, exclusividade, nó inato e segredo GM.</p>
     <div class="itm-studio-graph">
-      {{#each sandbox.graph.nodes}}
-        <article class="itm-studio-node">
-          <strong>{{label}}</strong>
-          <small>{{id}}</small>
+      {{#each tree.nodes}}
+        <article class="itm-studio-node {{#if (eq visibility 'secret')}}is-secret{{/if}}">
+          <strong>{{title}}</strong>
+          <small>{{id}} • {{cost}} PSV</small>
         </article>
       {{/each}}
     </div>
-    {{#each sandbox.graph.requirementGroups}}
+    {{#each tree.requirementGroups}}
       <p><strong>{{operator}}</strong>: {{requirements}} → {{target}}</p>
     {{/each}}
   </section>
-
-  <footer>
-    <button type="submit" disabled>Publicar (indisponível na etapa 02)</button>
-  </footer>
 </form>

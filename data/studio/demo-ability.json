@@ -1,0 +1,15 @@
+{
+  "id": "demo.recuperacao-controlada",
+  "version": 1,
+  "name": "Recuperação Controlada (demonstração)",
+  "description": "Fixture experimental para validar custo, efeito, condição e rollback.",
+  "status": "playtest",
+  "enabled": true,
+  "activation": { "type": "action", "trigger": "manual" },
+  "costs": [{ "resource": "pen", "amount": 4, "allowDebt": true }],
+  "steps": [
+    { "preset": "resource.restore", "resource": "pv", "amount": "max(1, actor.paCon + 2)" },
+    { "preset": "condition.add", "conditionId": "demo.recuperando", "duration": { "unit": "turn", "value": 1 } },
+    { "preset": "message.notify", "text": "Efeito de demonstração aplicado; não é habilidade oficial." }
+  ]
+}

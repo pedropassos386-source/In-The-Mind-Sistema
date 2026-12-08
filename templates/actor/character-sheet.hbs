@@ -6,9 +6,12 @@
       <div class="itm-level-row">
         <label>Nível <input name="system.level" type="number" min="1" value="{{system.level}}"></label>
         <label>PT disponíveis <input name="system.trainingPoints" type="number" min="0" value="{{system.trainingPoints}}"></label>
+        <span class="itm-profile">Perfil: {{itm.ruleProfile}}</span>
         <button type="button" data-action="initialize-derived">
           <i class="fas fa-calculator"></i> Inicializar derivados
         </button>
+        {{#if itm.isGM}}<button type="button" data-action="open-studio"><i class="fas fa-diagram-project"></i> ITM Studio</button>{{/if}}
+        {{#if itm.isGM}}{{#if itm.isAlpha}}<button type="button" data-action="grant-alpha"><i class="fas fa-coins"></i> Conceder Alfa</button>{{/if}}{{/if}}
       </div>
     </div>
   </header>
@@ -24,6 +27,12 @@
 
   <section class="sheet-body">
     <div class="tab" data-group="primary" data-tab="overview">
+      <section class="itm-panel itm-identity-fields">
+        <h2>Identidade</h2>
+        <label>Pronomes <input name="system.identity.pronouns" value="{{system.identity.pronouns}}"></label>
+        <label>Origem <input name="system.identity.origin" value="{{system.identity.origin}}"></label>
+        <label>Objetivos <input name="system.identity.objectives" value="{{system.identity.objectives}}"></label>
+      </section>
       <section class="itm-resources">
         <label>PV
           <span><input name="system.resources.pv.value" type="number" value="{{system.resources.pv.value}}"> / <input name="system.resources.pv.max" type="number" min="1" value="{{system.resources.pv.max}}"></span>
@@ -43,6 +52,12 @@
         <label>Exaustão
           <input name="system.resources.exhaustion.value" type="number" min="0" value="{{system.resources.exhaustion.value}}">
         </label>
+      </section>
+
+      <section class="itm-wallets" aria-label="Carteiras de progressão">
+        {{#each itm.wallets}}
+          <article><strong>{{label}}</strong><span>{{available}} disponíveis</span><small>{{spent}} gastos / {{received}} recebidos</small></article>
+        {{/each}}
       </section>
 
       <section class="itm-attributes">
@@ -94,24 +109,35 @@
       {{/each}}
     </div>
 
-    <div class="tab itm-placeholder" data-group="primary" data-tab="survival">
-      <h2>Sobrevivência</h2>
-      <p>A estrutura da árvore está reservada. PAI, PHI, taxas e marcos continuam como playtest desativado e não alteram a ficha.</p>
+    <div class="tab itm-tree-view" data-group="primary" data-tab="survival">
+      <header><div><h2>{{itm.survivalTree.title}}</h2><p>Exemplo editável do perfil Alfa; não é catálogo oficial.</p></div><span class="itm-status-badge">playtest</span></header>
+      <div class="itm-tree-toolbar"><input type="search" placeholder="Buscar habilidade" aria-label="Buscar habilidade"><button type="button">Legenda</button><button type="button">Ajustar à tela</button></div>
+      <div class="itm-tree-list">
+        {{#each itm.survivalTree.nodes}}
+          <article class="itm-tree-node {{#if (eq visibility 'secret')}}is-secret{{/if}} {{#if acquired}}is-acquired{{/if}}">
+            <strong>{{title}}</strong><small>{{cost}} PSV • {{id}}</small>
+            {{#if prerequisite}}<span>Possui pré-requisitos</span>{{else}}<span>Nó inicial</span>{{/if}}
+            {{#if acquired}}<span>✓ Adquirido</span>{{else}}<button type="button" data-action="acquire-node" data-node-id="{{id}}" {{#unless purchasable}}disabled{{/unless}}>Aprender</button>{{/if}}
+          </article>
+        {{/each}}
+      </div>
     </div>
 
     <div class="tab itm-placeholder" data-group="primary" data-tab="class">
       <h2>Classe</h2>
-      <p>Nenhuma classe definitiva foi criada. Este espaço aceitará definições versionadas do ITM Studio em etapa posterior.</p>
+      <p>Nenhuma classe está vinculada. O Mestre pode criar uma definição experimental versionada no ITM Studio.</p>
+      {{#if itm.isGM}}<button type="button" data-action="open-studio">Criar no Studio</button>{{/if}}
     </div>
 
     <div class="tab itm-placeholder" data-group="primary" data-tab="ancestry">
       <h2>Raça</h2>
-      <p>Nenhuma raça definitiva foi criada. Regras e conteúdos pendentes não foram substituídos por material de outros sistemas.</p>
+      <p>Nenhuma linhagem está vinculada. Regras pendentes não foram substituídas por material de outros sistemas.</p>
+      {{#if itm.isGM}}<button type="button" data-action="open-studio">Criar no Studio</button>{{/if}}
     </div>
 
     <div class="tab itm-placeholder" data-group="primary" data-tab="hero-path">
       <h2>Caminho do Herói</h2>
-      <p>Área universal aprovada: Bem acima e Mal abaixo, com caminhos inicialmente livres. Estágios, custos, queda, redenção e interação com HON permanecem sem automação.</p>
+      <p>Estrutura independente de HON. Estágios, compromisso, queda e redenção permanecem pendentes e não são automatizados.</p>
     </div>
   </section>
 </form>

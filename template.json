@@ -3,7 +3,15 @@
     "types": ["character"],
     "templates": {
       "base": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "profile": "official",
+        "creationComplete": false,
+        "identity": {
+          "pronouns": "",
+          "origin": "",
+          "history": "",
+          "objectives": ""
+        },
         "attributes": {
           "for": { "value": 10 },
           "des": { "value": 10 },
@@ -24,6 +32,18 @@
         },
         "level": 1,
         "trainingPoints": 0,
+        "progression": {
+          "wallets": {
+            "pt": { "received": 0, "spent": 0 },
+            "psv": { "received": 0, "spent": 0 },
+            "pcl": { "received": 0, "spent": 0 },
+            "prc": { "received": 0, "spent": 0 },
+            "pch": { "received": 0, "spent": 0 }
+          },
+          "ledger": [],
+          "acquiredNodes": [],
+          "milestones": []
+        },
         "energyBonus": 0,
         "skills": {},
         "notes": ""
@@ -58,7 +78,8 @@
       "quantity": 1,
       "weight": 0,
       "quality": "",
-      "durability": { "current": null, "integrity": null, "original": null }
+      "durability": { "current": null, "integrity": null, "original": null },
+      "history": []
     },
     "tree": {
       "templates": ["base", "versioned"],

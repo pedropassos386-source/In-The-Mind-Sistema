@@ -12,6 +12,19 @@ const ALLOWED_EFFECT_TYPES = new Set([
   "message"
 ]);
 
+export const PRESET_IDS = Object.freeze([
+  "resource.add", "resource.restore", "resource.consume",
+  "condition.add", "condition.remove", "message.notify", "note",
+  "manual", "gm.requestDecision"
+]);
+
+function containsExecutableCode(value) {
+  if (typeof value === "string") return /\b(?:eval|Function|import|globalThis|window|document)\s*(?:\(|\.)/u.test(value);
+  if (Array.isArray(value)) return value.some(containsExecutableCode);
+  if (value && typeof value === "object") return Object.values(value).some(containsExecutableCode);
+  return false;
+}
+
 export function validateStudioDefinition(definition) {
   const errors = [];
   if (!definition?.id) errors.push("A definição exige id imutável.");
@@ -24,10 +37,11 @@ export function validateStudioDefinition(definition) {
   }
   for (const effect of definition?.effects ?? []) {
     if (!ALLOWED_EFFECT_TYPES.has(effect.type)) errors.push(`Efeito não permitido: ${effect.type}`);
-    if (Object.values(effect).some((value) => typeof value === "string" && /\beval\s*\(/u.test(value))) {
-      errors.push("Código arbitrário não é permitido.");
-    }
   }
+  for (const step of definition?.steps ?? []) {
+    if (!PRESET_IDS.includes(step.preset)) errors.push(`Preset não permitido neste lote: ${step.preset}`);
+  }
+  if (containsExecutableCode(definition)) errors.push("Código arbitrário não é permitido.");
   return { valid: errors.length === 0, errors };
 }
 
@@ -37,11 +51,14 @@ export function validateGraph(graph) {
   const adjacency = new Map([...nodeIds].map((id) => [id, []]));
 
   for (const edge of graph?.edges ?? []) {
-    if (!nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
+    const role = edge.kind ?? edge.role;
+    const externalFrom = role === "crossRef" && typeof edge.from === "string" && edge.from.includes(":");
+    const externalTo = role === "crossRef" && typeof edge.to === "string" && edge.to.includes(":");
+    if ((!nodeIds.has(edge.from) && !externalFrom) || (!nodeIds.has(edge.to) && !externalTo)) {
       errors.push(`Aresta com referência ausente: ${edge.from} -> ${edge.to}`);
       continue;
     }
-    if (edge.kind === "requirement") adjacency.get(edge.from).push(edge.to);
+    if (["requirement", "alternative"].includes(role)) adjacency.get(edge.from).push(edge.to);
   }
 
   const visiting = new Set();
@@ -58,11 +75,17 @@ export function validateGraph(graph) {
   if ([...nodeIds].some(visit)) errors.push("Ciclo lógico detectado.");
 
   for (const group of graph?.requirementGroups ?? []) {
-    if (!["AND", "OR"].includes(group.operator)) errors.push(`Operador inválido: ${group.operator}`);
+    if (!["AND", "OR", "N_OF"].includes(group.operator)) errors.push(`Operador inválido: ${group.operator}`);
+    if (group.operator === "N_OF" && (!Number.isInteger(group.count) || group.count < 1)) {
+      errors.push("Grupo N_OF exige count inteiro positivo.");
+    }
     if (!nodeIds.has(group.target)) errors.push(`Alvo de requisito ausente: ${group.target}`);
     for (const requirement of group.requirements ?? []) {
       if (!nodeIds.has(requirement)) errors.push(`Requisito ausente: ${requirement}`);
     }
   }
+  const ids = (graph?.nodes ?? []).map(({ id }) => id);
+  if (ids.some((id) => !id)) errors.push("Todo nó exige id estável.");
+  if (new Set(ids).size !== ids.length) errors.push("IDs de nós devem ser únicos.");
   return { valid: errors.length === 0, errors };
 }

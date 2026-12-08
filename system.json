@@ -2,14 +2,11 @@
   "id": "in-the-mind",
   "type": "system",
   "title": "In The Mind",
-  "description": "Sistema nativo In The Mind. Etapas técnicas 01 e 02.",
-  "version": "0.3.0",
+  "description": "Sistema nativo In The Mind. Alfa de desenvolvimento com regras rastreáveis e ITM Studio declarativo.",
+  "version": "0.4.0-alpha.1",
   "url": "https://github.com/pedropassos386-source/In-The-Mind-Sistema",
-  "manifest": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/codex/etapas-01-02/system.json",
-  "download": "https://raw.githubusercontent.com/pedropassos386-source/In-The-Mind-Sistema/v0.3.0/release/in-the-mind-v0.3.0.zip",
   "compatibility": {
-    "minimum": "14.368",
-    "verified": "14.368"
+    "minimum": "14.368"
   },
   "documentTypes": {
     "Actor": {
