@@ -1,0 +1,76 @@
+{
+  "Actor": {
+    "types": ["character"],
+    "templates": {
+      "base": {
+        "schemaVersion": 1,
+        "attributes": {
+          "for": { "value": 10 },
+          "des": { "value": 10 },
+          "con": { "value": 10 },
+          "int": { "value": 10 },
+          "sab": { "value": 10 },
+          "car": { "value": 10 },
+          "san": { "value": 10 },
+          "hon": { "value": 0 }
+        },
+        "resources": {
+          "pv": { "value": 1, "max": 1 },
+          "pen": { "value": 10, "max": 10 },
+          "ps": { "value": 50, "max": 50 },
+          "pai": { "value": 100, "max": 100, "enabled": false },
+          "phi": { "value": 100, "max": 100, "enabled": false },
+          "exhaustion": { "value": 0 }
+        },
+        "level": 1,
+        "trainingPoints": 0,
+        "energyBonus": 0,
+        "skills": {},
+        "notes": ""
+      }
+    },
+    "character": { "templates": ["base"] }
+  },
+  "Item": {
+    "types": ["ability", "equipment", "tree", "contentDefinition"],
+    "templates": {
+      "base": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "sourceRule": "",
+        "description": ""
+      },
+      "versioned": {
+        "definitionId": "",
+        "definitionVersion": 1
+      }
+    },
+    "ability": {
+      "templates": ["base", "versioned"],
+      "trigger": "manual",
+      "requirements": [],
+      "costs": [],
+      "effects": [],
+      "enabled": false
+    },
+    "equipment": {
+      "templates": ["base"],
+      "quantity": 1,
+      "weight": 0,
+      "quality": "",
+      "durability": { "current": null, "integrity": null, "original": null }
+    },
+    "tree": {
+      "templates": ["base", "versioned"],
+      "nodes": [],
+      "edges": [],
+      "requirementGroups": [],
+      "visibilityPolicy": "owner"
+    },
+    "contentDefinition": {
+      "templates": ["base", "versioned"],
+      "contentType": "",
+      "payload": {}
+    }
+  }
+}

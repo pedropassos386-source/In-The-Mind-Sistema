@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.2.0",
+  "rules": [
+    {
+      "id": "ITM-CORE-ATTRIBUTES",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 4",
+      "summary": "Oito atributos; HON não possui PA."
+    },
+    {
+      "id": "ITM-CORE-PA",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 4",
+      "summary": "PA = piso((atributo - 10) / 2)."
+    },
+    {
+      "id": "ITM-CORE-SKILLS",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 4-46",
+      "summary": "Setenta perícias distribuídas entre FOR, DES, CON, INT, SAB, CAR e SAN."
+    },
+    {
+      "id": "ITM-CORE-TRAINING",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 5",
+      "summary": "BT 0-5, progressão sequencial e custo acumulado 0/1/3/6/10/15 PT."
+    },
+    {
+      "id": "ITM-CORE-RESIST",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 5",
+      "summary": "Resistir usa 1d20 + PA + PIR + modificadores; não soma BT diretamente."
+    },
+    {
+      "id": "A01",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 6",
+      "summary": "Vantagem/desvantagem cancelam; auxiliares positivos e negativos limitados separadamente; uma causa não duplica e um suporte imediato por jogada."
+    },
+    {
+      "id": "ITM-SAN-BASE",
+      "status": "approved",
+      "source": "Caderno 0.2, p. 46",
+      "summary": "SAN inicial = piso((INT + SAB)/2); PS máximos = SAN x 5."
+    },
+    {
+      "id": "ITM-PEN-BASE",
+      "status": "approved",
+      "source": "Caderno 0.2, cap. 12",
+      "summary": "PEN máximos = CON + nível + 3 x BT Vigor + bônus; sobretaxa 5 na entrada em saldo negativo; recuperação paga a dívida primeiro."
+    },
+    {
+      "id": "ITM-PEN-TOLERANCE",
+      "status": "unresolved",
+      "source": "Caderno 0.2, cap. 12",
+      "enabled": false,
+      "summary": "Escala intermediária e base exata de tolerância não recuperadas."
+    },
+    {
+      "id": "ITM-REG-021-RATES",
+      "status": "provisional",
+      "source": "Caderno 0.2, cap. 13",
+      "enabled": false,
+      "summary": "PAI/PHI, escala, taxas e multiplicadores permanecem playtest."
+    },
+    {
+      "id": "ITM-ARV-001",
+      "status": "approved",
+      "source": "Caderno 0.2, cap. 17",
+      "summary": "Árvores assimétricas, requisitos AND/OR, conexões entre árvores e segredo protegido nos dados."
+    }
+  ]
+}

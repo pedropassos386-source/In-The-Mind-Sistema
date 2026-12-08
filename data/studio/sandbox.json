@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "ability": {
+    "id": "sandbox-impacto-teste",
+    "version": 1,
+    "name": "Impacto de Teste (fictício)",
+    "description": "Demonstra custo e dano parametrizados sem representar habilidade oficial.",
+    "status": "sandbox",
+    "enabled": false,
+    "trigger": "manual",
+    "costs": [
+      { "resource": "pen", "amount": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "formula": "1d6", "when": "success" },
+      { "type": "message", "text": "Falha não aplica dano; executor transacional ainda indisponível." }
+    ]
+  },
+  "graph": {
+    "nodes": [
+      { "id": "sandbox-dependencia-a", "label": "Dependência fictícia A", "secret": false },
+      { "id": "sandbox-dependencia-b", "label": "Dependência fictícia B", "secret": false },
+      { "id": "sandbox-impacto-teste", "label": "Impacto de Teste", "secret": false }
+    ],
+    "edges": [
+      { "from": "sandbox-dependencia-a", "to": "sandbox-impacto-teste", "kind": "requirement" },
+      { "from": "sandbox-dependencia-b", "to": "sandbox-impacto-teste", "kind": "requirement" }
+    ],
+    "requirementGroups": [
+      {
+        "target": "sandbox-impacto-teste",
+        "operator": "AND",
+        "requirements": ["sandbox-dependencia-a", "sandbox-dependencia-b"]
+      }
+    ]
+  }
+}

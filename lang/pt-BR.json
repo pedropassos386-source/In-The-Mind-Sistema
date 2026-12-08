@@ -1,0 +1,18 @@
+{
+  "ITM.Title": "In The Mind",
+  "ITM.Actor.Character": "Personagem",
+  "ITM.Tab.Overview": "Visão geral",
+  "ITM.Tab.Skills": "Perícias",
+  "ITM.Tab.Survival": "Sobrevivência",
+  "ITM.Tab.Class": "Classe",
+  "ITM.Tab.Ancestry": "Raça",
+  "ITM.Tab.HeroPath": "Caminho do Herói",
+  "ITM.Action.Roll": "Rolar",
+  "ITM.Action.Resist": "Resistir",
+  "ITM.Action.Initialize": "Inicializar derivados",
+  "ITM.Studio.Title": "ITM Studio — Sandbox",
+  "ITM.Studio.Hint": "Estrutura inicial desativada para conteúdo fictício e validação segura.",
+  "ITM.Placeholder.Unresolved": "Regra pendente — nenhuma automação aplicada.",
+  "ITM.Placeholder.NoClass": "Nenhuma classe definitiva foi criada.",
+  "ITM.Placeholder.NoAncestry": "Nenhuma raça definitiva foi criada."
+}

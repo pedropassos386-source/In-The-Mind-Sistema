@@ -1,0 +1,117 @@
+<form class="{{cssClass}} itm-character-sheet" autocomplete="off">
+  <header class="itm-sheet-header">
+    <img src="{{actor.img}}" data-edit="img" title="{{actor.name}}" height="96" width="96">
+    <div class="itm-identity">
+      <input name="name" type="text" value="{{actor.name}}" placeholder="Nome do personagem">
+      <div class="itm-level-row">
+        <label>Nível <input name="system.level" type="number" min="1" value="{{system.level}}"></label>
+        <label>PT disponíveis <input name="system.trainingPoints" type="number" min="0" value="{{system.trainingPoints}}"></label>
+        <button type="button" data-action="initialize-derived">
+          <i class="fas fa-calculator"></i> Inicializar derivados
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sheet-tabs tabs" data-group="primary">
+    <a class="item" data-tab="overview">Visão geral</a>
+    <a class="item" data-tab="skills">Perícias</a>
+    <a class="item" data-tab="survival">Sobrevivência</a>
+    <a class="item" data-tab="class">Classe</a>
+    <a class="item" data-tab="ancestry">Raça</a>
+    <a class="item" data-tab="hero-path">Caminho do Herói</a>
+  </nav>
+
+  <section class="sheet-body">
+    <div class="tab" data-group="primary" data-tab="overview">
+      <section class="itm-resources">
+        <label>PV
+          <span><input name="system.resources.pv.value" type="number" value="{{system.resources.pv.value}}"> / <input name="system.resources.pv.max" type="number" min="1" value="{{system.resources.pv.max}}"></span>
+        </label>
+        <label>PEN
+          <span><input name="system.resources.pen.value" type="number" value="{{system.resources.pen.value}}"> / <output>{{system.resources.pen.max}}</output></span>
+        </label>
+        <label>PS
+          <span><input name="system.resources.ps.value" type="number" min="0" value="{{system.resources.ps.value}}"> / <output>{{system.resources.ps.max}}</output></span>
+        </label>
+        <label class="is-disabled">PAI (playtest desligado)
+          <span><output>{{system.resources.pai.value}}</output> / <output>{{system.resources.pai.max}}</output></span>
+        </label>
+        <label class="is-disabled">PHI (playtest desligado)
+          <span><output>{{system.resources.phi.value}}</output> / <output>{{system.resources.phi.max}}</output></span>
+        </label>
+        <label>Exaustão
+          <input name="system.resources.exhaustion.value" type="number" min="0" value="{{system.resources.exhaustion.value}}">
+        </label>
+      </section>
+
+      <section class="itm-attributes">
+        {{#each itm.attributes}}
+          <article class="itm-attribute">
+            <h3>{{label}}</h3>
+            <span>{{name}}</span>
+            <input name="system.attributes.{{id}}.value" type="number" value="{{value}}">
+            <output title="Proficiência do Atributo">PA {{paLabel}}</output>
+            {{#if hasProficiency}}
+              <button type="button" data-action="resist" data-attribute-id="{{id}}">Resistir</button>
+            {{/if}}
+          </article>
+        {{/each}}
+      </section>
+
+      <label class="itm-notes">Notas
+        <textarea name="system.notes">{{system.notes}}</textarea>
+      </label>
+    </div>
+
+    <div class="tab" data-group="primary" data-tab="skills">
+      <p class="itm-rule-note">Perícias comuns bloqueadas rolam apenas PA, sem BT nem passivo. Técnicas bloqueadas não produzem efeitos especiais.</p>
+      {{#each itm.skillGroups}}
+        <section class="itm-skill-group">
+          <h2>{{attribute.label}} — {{attribute.name}}</h2>
+          <div class="itm-skill-table itm-skill-head">
+            <span>Perícia</span><span>Req.</span><span>Categoria</span><span>BT</span><span>PT</span><span>Passivo</span><span></span>
+          </div>
+          {{#each skills}}
+            <div class="itm-skill-table {{#unless unlocked}}is-locked{{/unless}}">
+              <span>{{name}}</span>
+              <span>{{requirement}}</span>
+              <span>{{categoryLabel}}</span>
+              <select name="system.skills.{{id}}.bt" aria-label="BT de {{name}}" {{#unless unlocked}}disabled{{/unless}}>
+                <option value="0" {{#if (eq bt 0)}}selected{{/if}}>0 — Não treinado</option>
+                <option value="1" {{#if (eq bt 1)}}selected{{/if}}>1 — Novato</option>
+                <option value="2" {{#if (eq bt 2)}}selected{{/if}}>2 — Aprendiz</option>
+                <option value="3" {{#if (eq bt 3)}}selected{{/if}}>3 — Especialista</option>
+                <option value="4" {{#if (eq bt 4)}}selected{{/if}}>4 — Mestre</option>
+                <option value="5" {{#if (eq bt 5)}}selected{{/if}}>5 — Grão-Mestre</option>
+              </select>
+              <output>{{ptSpent}}</output>
+              <output>{{passive}}</output>
+              <button type="button" data-action="roll-skill" data-skill-id="{{id}}" {{#unless canRoll}}disabled{{/unless}}>Rolar</button>
+            </div>
+          {{/each}}
+        </section>
+      {{/each}}
+    </div>
+
+    <div class="tab itm-placeholder" data-group="primary" data-tab="survival">
+      <h2>Sobrevivência</h2>
+      <p>A estrutura da árvore está reservada. PAI, PHI, taxas e marcos continuam como playtest desativado e não alteram a ficha.</p>
+    </div>
+
+    <div class="tab itm-placeholder" data-group="primary" data-tab="class">
+      <h2>Classe</h2>
+      <p>Nenhuma classe definitiva foi criada. Este espaço aceitará definições versionadas do ITM Studio em etapa posterior.</p>
+    </div>
+
+    <div class="tab itm-placeholder" data-group="primary" data-tab="ancestry">
+      <h2>Raça</h2>
+      <p>Nenhuma raça definitiva foi criada. Regras e conteúdos pendentes não foram substituídos por material de outros sistemas.</p>
+    </div>
+
+    <div class="tab itm-placeholder" data-group="primary" data-tab="hero-path">
+      <h2>Caminho do Herói</h2>
+      <p>Área universal aprovada: Bem acima e Mal abaixo, com caminhos inicialmente livres. Estágios, custos, queda, redenção e interação com HON permanecem sem automação.</p>
+    </div>
+  </section>
+</form>
